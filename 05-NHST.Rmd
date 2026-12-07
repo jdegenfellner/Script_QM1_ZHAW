@@ -1048,6 +1048,11 @@ The correlation might therefore be a useful measure to describe the relationship
   This is what is most interesting to us and should be interpreted in the context of the data.
 - sample estimates is the correlation coefficient ($r = -0.87$).
 
+> **Try it yourself.** Do the 32 cars look like a sample from a bivariate normal distribution? In the animation
+> [What bivariate normal data look like](https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/33_Bivariat_normale_Punktwolke_mtcars.html)
+> you can draw as many point clouds as you like from a bivariate normal distribution with $\rho = -0.87$ 
+> and the means and standard deviations of `mpg` and `wt`, and compare them (blue) with the real cars (black).
+
 **Let's verify the test statistic for the two-sided test by "hand":**
 
 For pairs **from an uncorrelated bivariate normal distribution**, the sampling distribution 
@@ -1070,6 +1075,12 @@ This matches the output of the `cor.test` function in R.
 Study this [file](https://github.com/jdegenfellner/ZHAW_Teaching/blob/main/Variability_of_Correlation_under_H_0.R) 
 to understand the variability of the sample correlation coefficient under the null hypothesis ($\rho=0$). 
 Please be aware of this variability when interpreting the results of your master thesis.
+
+> **Try it yourself.** In the animation
+> [How much does a sample correlation vary?](https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/32_Stichprobenkorrelation_unter_H0_simulieren.html)
+> you can draw many samples from a population with a known correlation and watch how much the sample correlation coefficient 
+> differs from sample to sample. 
+> With $n = 35$ and $\rho = 0$, for instance, 95% of the sample correlations lie between $-0.33$ and $0.33$.
 
 ### Bootstrap confidence interval for the correlation coefficient
 
@@ -1299,6 +1310,10 @@ Two further misunderstandings:
 - The interval is **not** a range that contains 95% of the data. It is a statement about the parameter, not about individual observations.
 - The interval does **not** contain the estimate of an exact replication with 95% probability. 
   This happens in about 83% of the cases ([Cumming 2008](https://doi.org/10.1111/j.1745-6924.2008.00079.x)).
+
+  > **Try it yourself.** In the animation
+  > [The next estimate and the current confidence interval](https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/19_CI_naechste_Schaetzung.html)
+  > you can check this number by simulation.
 
 **1:1 relationship between $p$-values and confidence intervals:**
 

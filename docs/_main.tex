@@ -3619,25 +3619,25 @@ We can do more:
 \end{Shaded}
 
 \begin{verbatim}
-##              mean  median   mode HDI%    HDIlo  HDIup compVal %>compVal ROPElow
-## mu1       130.969 131.048 132.85   93   34.596 228.84                          
-## mu2         6.269   5.972   5.02   93  -83.568  96.64                          
-## muDiff    124.700 124.882 124.69   93   -7.437 258.92       0      95.7     -20
-## sigma1    139.319 128.176 115.78   93   66.670 225.04                          
-## sigma2    129.774 119.515 103.47   93   61.297 209.13                          
-## sigmaDiff   9.545   8.693   9.90   93 -116.339 135.70       0      56.5        
-## nu         34.283  25.566   9.94   93    1.103  83.67                          
-## log10nu     1.377   1.408   1.46   93    0.663   2.06                          
-## effSz       0.968   0.958   0.95   93   -0.040   2.05       0      95.7        
-##           ROPEhigh %InROPE
-## mu1                       
-## mu2                       
-## muDiff          20    4.37
-## sigma1                    
-## sigma2                    
-## sigmaDiff                 
-## nu                        
-## log10nu                   
+##              mean  median    mode HDI%     HDIlo  HDIup compVal %>compVal
+## mu1       131.009 131.249 136.130   93   33.5838 227.32                  
+## mu2         5.761   5.571   4.712   93  -82.6067  99.23                  
+## muDiff    125.248 125.175 123.136   93   -8.6749 257.50       0      95.7
+## sigma1    139.021 128.098 110.750   93   67.4603 225.54                  
+## sigma2    129.803 120.005 106.785   93   61.7401 209.19                  
+## sigmaDiff   9.218   7.925   7.189   93 -113.6037 137.40       0      55.9
+## nu         34.362  25.693   9.335   93    1.1569  83.92                  
+## log10nu     1.378   1.410   1.536   93    0.6594   2.06                  
+## effSz       0.972   0.959   0.927   93   -0.0468   2.05       0      95.7
+##           ROPElow ROPEhigh %InROPE
+## mu1                               
+## mu2                               
+## muDiff        -20       20    4.43
+## sigma1                            
+## sigma2                            
+## sigmaDiff                         
+## nu                                
+## log10nu                           
 ## effSz
 \end{verbatim}
 
@@ -3898,20 +3898,20 @@ Wir führen einen Bayesian \(t\)-test auf Gleichheit der Mittelwerte der beiden 
 \end{verbatim}
 
 \begin{verbatim}
-## 1.114 sec elapsed
+## 1.106 sec elapsed
 \end{verbatim}
 
 \begin{verbatim}
 ##             mean median   mode HDI%  HDIlo  HDIup compVal %>compVal ROPElow
-## mu1        0.716  0.707  0.683   93 -0.544  1.956                          
-## mu2        2.295  2.294  2.222   93  0.846  3.713                          
-## muDiff    -1.579 -1.582 -1.525   93 -3.447  0.370       0       6.4    -1.8
-## sigma1     2.040  1.923  1.742   93  1.093  3.085                          
-## sigma2     2.312  2.177  1.952   93  1.249  3.487                          
-## sigmaDiff -0.272 -0.247 -0.216   93 -1.972  1.395       0      37.3        
-## nu        36.074 27.538 12.333   93  1.576 85.939                          
-## log10nu    1.411  1.440  1.515   93  0.720  2.066                          
-## effSz     -0.746 -0.743 -0.777   93 -1.629  0.157       0       6.4        
+## mu1        0.711  0.706  0.722   93 -0.560  1.954                          
+## mu2        2.300  2.298  2.369   93  0.876  3.724                          
+## muDiff    -1.589 -1.588 -1.587   93 -3.473  0.322       0      6.13    -1.8
+## sigma1     2.037  1.917  1.720   93  1.099  3.105                          
+## sigma2     2.305  2.171  2.017   93  1.254  3.482                          
+## sigmaDiff -0.268 -0.249 -0.234   93 -2.002  1.362       0     37.18        
+## nu        35.944 27.511 11.290   93  1.428 85.664                          
+## log10nu    1.410  1.440  1.470   93  0.718  2.057                          
+## effSz     -0.750 -0.747 -0.741   93 -1.636  0.141       0      6.13        
 ##           ROPEhigh %InROPE
 ## mu1                       
 ## mu2                       
@@ -6011,6 +6011,13 @@ The correlation might therefore be a useful measure to describe the relationship
   sample estimates is the correlation coefficient (\(r = -0.87\)).
 \end{itemize}
 
+\begin{quote}
+\textbf{Try it yourself.} Do the 32 cars look like a sample from a bivariate normal distribution? In the animation
+\href{https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/33_Bivariat_normale_Punktwolke_mtcars.html}{What bivariate normal data look like}
+you can draw as many point clouds as you like from a bivariate normal distribution with \(\rho = -0.87\)
+and the means and standard deviations of \texttt{mpg} and \texttt{wt}, and compare them (blue) with the real cars (black).
+\end{quote}
+
 \textbf{Let's verify the test statistic for the two-sided test by ``hand'':}
 
 For pairs \textbf{from an uncorrelated bivariate normal distribution}, the sampling distribution
@@ -6066,6 +6073,14 @@ This matches the output of the \texttt{cor.test} function in R.
 Study this \href{https://github.com/jdegenfellner/ZHAW_Teaching/blob/main/Variability_of_Correlation_under_H_0.R}{file}
 to understand the variability of the sample correlation coefficient under the null hypothesis (\(\rho=0\)).
 Please be aware of this variability when interpreting the results of your master thesis.
+
+\begin{quote}
+\textbf{Try it yourself.} In the animation
+\href{https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/32_Stichprobenkorrelation_unter_H0_simulieren.html}{How much does a sample correlation vary?}
+you can draw many samples from a population with a known correlation and watch how much the sample correlation coefficient
+differs from sample to sample.
+With \(n = 35\) and \(\rho = 0\), for instance, 95\% of the sample correlations lie between \(-0.33\) and \(0.33\).
+\end{quote}
 
 \subsection{Bootstrap confidence interval for the correlation coefficient}\label{bootstrap-confidence-interval-for-the-correlation-coefficient}
 
@@ -6419,12 +6434,17 @@ Bayesian credible interval (see the chapter on \hyperref[bayes_statistics]{Bayes
 Two further misunderstandings:
 
 \begin{itemize}
-\tightlist
 \item
   The interval is \textbf{not} a range that contains 95\% of the data. It is a statement about the parameter, not about individual observations.
 \item
   The interval does \textbf{not} contain the estimate of an exact replication with 95\% probability.
   This happens in about 83\% of the cases (\href{https://doi.org/10.1111/j.1745-6924.2008.00079.x}{Cumming 2008}).
+
+  \begin{quote}
+  \textbf{Try it yourself.} In the animation
+  \href{https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/19_CI_naechste_Schaetzung.html}{The next estimate and the current confidence interval}
+  you can check this number by simulation.
+  \end{quote}
 \end{itemize}
 
 \textbf{1:1 relationship between \(p\)-values and confidence intervals:}

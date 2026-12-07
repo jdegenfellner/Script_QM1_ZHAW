@@ -1484,6 +1484,12 @@ The correlation might therefore be a useful measure to describe the relationship
 This is what is most interesting to us and should be interpreted in the context of the data.</li>
 <li>sample estimates is the correlation coefficient (<span class="math inline">\(r = -0.87\)</span>).</li>
 </ul>
+<blockquote>
+<p><strong>Try it yourself.</strong> Do the 32 cars look like a sample from a bivariate normal distribution? In the animation
+<a href="https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/33_Bivariat_normale_Punktwolke_mtcars.html">What bivariate normal data look like</a>
+you can draw as many point clouds as you like from a bivariate normal distribution with <span class="math inline">\(\rho = -0.87\)</span>
+and the means and standard deviations of <code>mpg</code> and <code>wt</code>, and compare them (blue) with the real cars (black).</p>
+</blockquote>
 <p><strong>Let’s verify the test statistic for the two-sided test by “hand”:</strong></p>
 <p>For pairs <strong>from an uncorrelated bivariate normal distribution</strong>, the sampling distribution
 of the studentized Pearson’s correlation coefficient follows a <span class="math inline">\(t\)</span>-distribution with degrees of freedom <span class="math inline">\(n − 2\)</span>.
@@ -1502,6 +1508,13 @@ Specifically, if the underlying variables have a bivariate normal distribution, 
 <p>Study this <a href="https://github.com/jdegenfellner/ZHAW_Teaching/blob/main/Variability_of_Correlation_under_H_0.R">file</a>
 to understand the variability of the sample correlation coefficient under the null hypothesis (<span class="math inline">\(\rho=0\)</span>).
 Please be aware of this variability when interpreting the results of your master thesis.</p>
+<blockquote>
+<p><strong>Try it yourself.</strong> In the animation
+<a href="https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/32_Stichprobenkorrelation_unter_H0_simulieren.html">How much does a sample correlation vary?</a>
+you can draw many samples from a population with a known correlation and watch how much the sample correlation coefficient
+differs from sample to sample.
+With <span class="math inline">\(n = 35\)</span> and <span class="math inline">\(\rho = 0\)</span>, for instance, 95% of the sample correlations lie between <span class="math inline">\(-0.33\)</span> and <span class="math inline">\(0.33\)</span>.</p>
+</blockquote>
 </div>
 <div id="bootstrap-confidence-interval-for-the-correlation-coefficient" class="section level3 hasAnchor" number="4.5.2">
 <h3><span class="header-section-number">4.5.2</span> Bootstrap confidence interval for the correlation coefficient<a href="nhst.html#bootstrap-confidence-interval-for-the-correlation-coefficient" class="anchor-section" aria-label="Anchor link to header"></a></h3>
@@ -1752,9 +1765,14 @@ A statement about the probability of the parameter given the data needs a prior 
 Bayesian credible interval (see the chapter on <a href="bayes_statistics.html#bayes_statistics">Bayesian statistics</a>).</p>
 <p>Two further misunderstandings:</p>
 <ul>
-<li>The interval is <strong>not</strong> a range that contains 95% of the data. It is a statement about the parameter, not about individual observations.</li>
-<li>The interval does <strong>not</strong> contain the estimate of an exact replication with 95% probability.
-This happens in about 83% of the cases (<a href="https://doi.org/10.1111/j.1745-6924.2008.00079.x">Cumming 2008</a>).</li>
+<li><p>The interval is <strong>not</strong> a range that contains 95% of the data. It is a statement about the parameter, not about individual observations.</p></li>
+<li><p>The interval does <strong>not</strong> contain the estimate of an exact replication with 95% probability.
+This happens in about 83% of the cases (<a href="https://doi.org/10.1111/j.1745-6924.2008.00079.x">Cumming 2008</a>).</p>
+<blockquote>
+<p><strong>Try it yourself.</strong> In the animation
+<a href="https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/19_CI_naechste_Schaetzung.html">The next estimate and the current confidence interval</a>
+you can check this number by simulation.</p>
+</blockquote></li>
 </ul>
 <p><strong>1:1 relationship between <span class="math inline">\(p\)</span>-values and confidence intervals:</strong></p>
 <p>There is a 1:1 relationship between “statistical significance” and confidence intervals.</p>

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much does a sample correlation vary?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232a78d6'/%3E%3Cpath d='M8 48c12 0 14-32 24-32s12 32 24 32' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ffffff; --card:#f6f7f9; --ink:#1f2933; --ink2:#52606d; --line:#cbd2d9;
+  --blue:#2a78d6; --blueFill:#cfdef5; --teal:#0f9d8a; --orange:#eb6834; --orangeFill:#fbd9cd;
+  --grey:#52606d; --greyFill:#e4e7eb; --accent:#2a78d6; --violet:#7c5cc4; --gold:#b7791f; --goldFill:#f3e6c8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181d; --card:#1c222a; --ink:#e6e9ee; --ink2:#a3adb8; --line:#3a4350;
+    --blue:#4a95f0; --blueFill:#1e3a60; --teal:#2ec4ae; --orange:#f08a5d; --orangeFill:#4a2a1e;
+    --grey:#a3adb8; --greyFill:#2a313b; --accent:#3987e5; --violet:#a78bfa; --gold:#e0b34f; --goldFill:#3d3320;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:1.3rem;margin:0 0 4px}
+h2{font-size:1rem;margin:16px 0 6px}
+.lead{color:var(--ink2);margin:0 0 12px;max-width:95ch}
+code{font-size:.92em}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:10px 0}
+@media (max-width:900px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.controls{grid-template-columns:1fr}}
+.sl{background:var(--card);border-radius:12px;padding:8px 14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--ink2)}
+.sl output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.sl select{width:100%;font:inherit;font-size:.95rem;margin:5px 0 2px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sl small{display:block;color:var(--ink2);font-size:.78rem}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:10px;font:inherit;font-size:.88rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:8px 14px;min-width:0}
+.card .k{font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.card .v{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.card .s{font-size:.8rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cO .v{color:var(--orange)} .cV .v{color:var(--violet)} .cG .v{color:var(--gold)} .cB .v{color:var(--blue)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+svg text{font:12.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+svg .ax{stroke:var(--line);stroke-width:1}
+svg .tk{fill:var(--ink2);font-size:11.5px}
+svg .el{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.freq{background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:.95rem;font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:.9rem;margin-top:10px;max-width:95ch}
+.hrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+table.cmp{border-collapse:collapse;margin:8px 0 4px;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:5px 14px;text-align:right;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;padding-left:0}
+table.cmp th{font-weight:600;color:var(--ink2);font-size:.82rem}
+table.cmp .mv{color:var(--orange);font-weight:700}
+.scroll{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--ink2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.legend i.ln{height:0;border-top:2.5px solid;border-radius:0}
+.legend i.ds{height:0;border-top:2.5px dashed;border-radius:0}
+.legend i.dt{width:9px;height:9px;border-radius:50%}
+</style>
+</head>
+<body>
+<main>
+<h1>How much does a sample correlation vary?</h1>
+<p class="lead">Two variables are measured in a sample of n persons, and the correlation coefficient r is computed. On this page the truth is known: you set the correlation &rho; of the population, and at the start it is 0, so the two variables have nothing to do with each other. Every sample still gives a different r. The page draws many samples from the same population and collects their r. The start follows the R file linked in the script: samples of 35 persons and &rho; = 0.</p>
+
+<div class="controls">
+  <div class="sl"><label for="n">Sample size n <output id="o_n"></output></label>
+    <input id="n" type="range" min="0" max="17" step="1" value="8">
+    <small>persons per sample</small></div>
+  <div class="sl"><label for="rho">True correlation &rho; <output id="o_rho"></output></label>
+    <input id="rho" type="range" min="-0.9" max="0.9" step="0.05" value="0">
+    <small>0 means no linear relationship</small></div>
+  <div class="sl"><label for="dist">Data</label>
+    <select id="dist">
+      <option value="normal" selected>Normal (bivariate normal)</option>
+      <option value="exp">Skewed (exponential)</option>
+      <option value="t3">Heavy tails (t, 3 degrees of freedom)</option>
+    </select>
+    <small id="dist_hint"></small></div>
+  <div class="sl"><label for="conf">Middle range</label>
+    <select id="conf">
+      <option value="0.9">90% of the samples</option>
+      <option value="0.95" selected>95% of the samples</option>
+      <option value="0.99">99% of the samples</option>
+    </select>
+    <small>range that holds this share of the r values</small></div>
+</div>
+
+<div class="presets">
+  <button class="btn primary" id="bplay">Watch it build up</button>
+  <button class="btn" id="bone">Draw one sample</button>
+  <button class="btn" id="ball">Draw 10 000 samples at once</button>
+</div>
+
+<div class="freq" id="obs"></div>
+
+<div class="cards">
+  <div class="card cO"><div class="k">r of this sample</div><div class="v" id="c_r">&ndash;</div><div class="s" id="c_r_s"></div></div>
+  <div class="card cB"><div class="k" id="c_rng_k">Middle 95% of the simulated r</div><div class="v" id="c_rng">&ndash;</div><div class="s" id="c_rng_s"></div></div>
+  <div class="card cV"><div class="k">Standard deviation of r</div><div class="v" id="c_sd">&ndash;</div><div class="s" id="c_sd_s"></div></div>
+  <div class="card cG"><div class="k">Furthest from the truth</div><div class="v" id="c_ext">&ndash;</div><div class="s" id="c_ext_s"></div></div>
+</div>
+
+<h2>One sample, and the sample correlations of all samples so far</h2>
+<div class="legend" id="l0"></div>
+<svg id="g0" viewBox="0 0 960 370" role="img" aria-label="Scatter plot of the current sample and histogram of the sample correlation coefficients of all samples drawn so far"></svg>
+
+<h2>How often does r miss the true correlation by more than a given amount?</h2>
+<div class="scroll"><table class="cmp" id="tab"></table></div>
+
+<div class="hrow"><h2>Twelve samples from the same population</h2><button class="btn" id="bgal">Twelve new samples</button></div>
+<svg id="g1" viewBox="0 0 960 352" role="img" aria-label="Twelve scatter plots of samples from the same population, each with its correlation coefficient"></svg>
+<p class="note">All twelve samples come from the same population with the same true correlation. Only chance makes them look different.</p>
+
+<h2>The middle range for every sample size</h2>
+<div class="legend" id="l2"></div>
+<svg id="g2" viewBox="0 0 960 296" role="img" aria-label="Range that holds the chosen share of the sample correlation coefficients, as a function of the sample size"></svg>
+<div class="scroll"><table class="cmp" id="tab2"></table></div>
+
+<p class="note"><b>What you see.</b> The dots on the left are one sample. Every dot is one person with two measured values, both shown in standard deviations around the mean of the population. The orange line is the regression line of this sample, and r is its correlation coefficient. The histogram on the right collects r of all samples drawn so far, and the orange marker shows where the current sample falls. The violet curve is the exact distribution of r for normal data.</p>
+<p class="note"><b>Why this matters for your master thesis.</b> With 35 persons and two unrelated variables, 95% of the sample correlations lie between &minus;0.33 and 0.33, and with 20 persons between &minus;0.44 and 0.44. A sample correlation of 0.3 from a small sample is therefore well within what two unrelated variables produce. One r from one small sample says little about &rho;. Report r together with its confidence interval and the sample size. Be careful with the largest of many computed correlations: the more correlations you compute, the more extreme the largest one gets, by chance alone.</p>
+<p class="note"><b>Larger samples.</b> The range shrinks roughly with the square root of n, so four times as many persons halve it. For a middle 95% range of about &plusmn;0.1 around &rho; = 0 you need almost 400 persons.</p>
+<p class="note"><b>True correlations other than 0.</b> Move &rho; away from 0. The distribution of r becomes skewed with its long tail towards 0, and the range gets narrower the closer &rho; is to &minus;1 or +1.</p>
+<p class="note" id="n_dist"><b>Data that are not normal.</b> The violet curve and the lines marked &ldquo;exact&rdquo; hold for bivariate normal data. Switch to skewed or heavy-tailed data and compare the histogram with the curve. With &rho; = 0 the spread of r is the same as for normal data. Only with skewed data and small samples the histogram is a little lopsided. With a true correlation away from 0, the sample correlations of skewed and of heavy-tailed data spread clearly more widely than the curve, and a larger sample does not close this gap. The data here follow one simple model: variable 2 is &rho; times variable 1 plus independent noise of the same kind.</p>
+<p class="note">A run consists of 10 000 samples. &ldquo;Watch it build up&rdquo; starts a new run slowly, sample by sample, and then speeds up. Every change of a control starts a new run. In the scatter plots, values outside the frame are drawn as hollow dots on the frame.</p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const f = (v,d) => { let s=v.toFixed(d); if(/^-0\.?0*$/.test(s)) s=s.slice(1); return s.replace('-','−'); };
+const big = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const pc = p => p>0 && p<0.0005 ? '&lt;0.1%' : (100*p).toFixed(1)+'%';
+const NSZ=[5,8,10,15,19,20,25,30,35,40,50,75,100,150,200,300,500,1000];
+const NF=[5,6,7,8,10,12,15,19,20,25,30,35,40,50,60,75,100,125,150,200,250,300,400,500,700,1000];
+const NT=[10,20,35,50,100,200,500,1000];
+const CUT=[0.1,0.2,0.3,0.4,0.5];
+const NSIM=10000, G=4000;
+const DNAME={normal:'normal data', exp:'skewed data', t3:'heavy-tailed data'};
+const S={n:35, rho:0, dist:'normal', conf:0.95, rs:new Float64Array(NSIM), N:0, pos:0, cur:null, gal:[], rnd:null, spare:null,
+         th:null, fun:null, timer:null, playing:false};
+
+// ---------- exact distribution of r for bivariate normal data ----------
+function lgamma(x){
+  const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x, t=x+5.5; t-=(x+0.5)*Math.log(t); let s=1.000000000190015;
+  for(let j=0;j<6;j++) s+=c[j]/++y;
+  return -t+Math.log(2.5066282746310005*s/x);
+}
+// Gaussian hypergeometric function 2F1(1/2, 1/2; c; z) for 0 <= z < 1
+function hyp(c,z){ let s=1, t=1; for(let k=0;k<6000;k++){ t*=(0.5+k)*(0.5+k)/((c+k)*(k+1))*z; s+=t; if(t<1e-17*s) break; } return s; }
+// log density of r for n pairs from a bivariate normal distribution with correlation rho
+function ldens(r,n,rho){
+  const a=((n-4)/2)*Math.log(1-r*r);
+  if(rho===0) return lgamma((n-1)/2)-lgamma((n-2)/2)-0.5*Math.log(Math.PI)+a;
+  return Math.log(n-2)+lgamma(n-1)-lgamma(n-0.5)-0.5*Math.log(2*Math.PI)+((n-1)/2)*Math.log(1-rho*rho)+a
+         -(n-1.5)*Math.log(1-rho*r)+Math.log(hyp(n-0.5,(rho*r+1)/2));
+}
+// density and distribution function on a grid of G intervals over (-1, 1)
+function theory(n,rho){
+  const h=2/G, pdf=new Float64Array(G+1), cdf=new Float64Array(G+1);
+  for(let i=1;i<G;i++) pdf[i]=Math.exp(ldens(-1+i*h,n,rho));
+  let tot=0; for(let i=1;i<=G;i++){ tot+=(pdf[i-1]+pdf[i])*h/2; cdf[i]=tot; }
+  let m=0, v=0, peak=0;
+  for(let i=0;i<=G;i++){ pdf[i]/=tot; cdf[i]/=tot; if(pdf[i]>peak) peak=pdf[i]; m+=(-1+i*h)*pdf[i]*h; }
+  for(let i=0;i<=G;i++){ const d=-1+i*h-m; v+=d*d*pdf[i]*h; }
+  return {n,rho,h,pdf,cdf,tot,mean:m,sd:Math.sqrt(v),peak};
+}
+function tcdf(T,r){ if(r<=-1) return 0; if(r>=1) return 1; const x=(r+1)/T.h, i=Math.min(G-1,Math.floor(x)); return T.cdf[i]+(T.cdf[i+1]-T.cdf[i])*(x-i); }
+function tq(T,p){ let lo=0, hi=G; while(hi-lo>1){ const mid=(lo+hi)>>1; if(T.cdf[mid]<p) lo=mid; else hi=mid; }
+  const d=T.cdf[hi]-T.cdf[lo]; return -1+(lo+(d>0?(p-T.cdf[lo])/d:0))*T.h; }
+
+// ---------- random data ----------
+function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+function gauss(){
+  if(S.spare!==null){ const v=S.spare; S.spare=null; return v; }
+  let u=0; while(u===0) u=S.rnd(); const v=S.rnd(), m=Math.sqrt(-2*Math.log(u));
+  S.spare=m*Math.sin(2*Math.PI*v); return m*Math.cos(2*Math.PI*v);
+}
+// one value with mean 0 and standard deviation 1 from the chosen distribution
+function draw1(){
+  if(S.dist==='normal') return gauss();
+  if(S.dist==='exp'){ let u=0; while(u===0) u=S.rnd(); return -Math.log(u)-1; }
+  const z=gauss(), a=gauss(), b=gauss(), c=gauss(); return z/Math.sqrt(a*a+b*b+c*c);   // t with 3 df, divided by its standard deviation sqrt(3)
+}
+// one sample of n pairs with true correlation rho: y = rho x + sqrt(1 - rho^2) e
+function sample(n,keep){
+  const s=Math.sqrt(1-S.rho*S.rho); let sx=0, sy=0, sxx=0, syy=0, sxy=0;
+  const xs=keep?new Array(n):null, ys=keep?new Array(n):null;
+  for(let i=0;i<n;i++){ const x=draw1(), y=S.rho*x+s*draw1(); sx+=x; sy+=y; sxx+=x*x; syy+=y*y; sxy+=x*y; if(keep){ xs[i]=x; ys[i]=y; } }
+  const cxx=sxx-sx*sx/n, cyy=syy-sy*sy/n, cxy=sxy-sx*sy/n;
+  const r=Math.max(-1,Math.min(1,cxy/Math.sqrt(cxx*cyy)));
+  return keep?{x:xs,y:ys,r,mx:sx/n,my:sy/n,b:cxy/cxx}:r;
+}
+function add(k){
+  for(let i=0;i<k && S.N<NSIM;i++){
+    if(i===k-1 || S.N===NSIM-1){ S.cur=sample(S.n,true); S.rs[S.N++]=S.cur.r; }
+    else S.rs[S.N++]=sample(S.n,false);
+  }
+}
+function stats(){
+  const N=S.N; if(!N) return null;
+  const a=S.rs.slice(0,N).sort();
+  const q=p=>{ const h=(N-1)*p, i=Math.floor(h); return a[i]+(h-i)*((i+1<N?a[i+1]:a[i])-a[i]); };
+  let m=0; for(let i=0;i<N;i++) m+=a[i]; m/=N;
+  let v=0, ext=a[0]; const share=CUT.map(()=>0);
+  for(let i=0;i<N;i++){ const d=Math.abs(a[i]-S.rho); v+=(a[i]-m)*(a[i]-m); if(d>Math.abs(ext-S.rho)) ext=a[i];
+    for(let j=0;j<CUT.length;j++) if(d>CUT[j]) share[j]++; }
+  const al=(1-S.conf)/2;
+  return {N, lo:q(al), hi:q(1-al), mean:m, sd:N>1?Math.sqrt(v/(N-1)):NaN, ext, share:share.map(c=>c/N)};
+}
+
+// ---------- drawing ----------
+function niceStep(span,target){ const raw=span/target, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+function box(){
+  if(S.dist==='normal') return {x0:-3.6,x1:3.6,y0:-3.6,y1:3.6};
+  if(S.dist==='exp') return S.rho>=0?{x0:-2,x1:6.4,y0:-2,y1:6.4}:{x0:-2,x1:6.4,y0:-5.4,y1:6.4};
+  return {x0:-5,x1:5,y0:-5,y1:5};
+}
+let clipNo=0;
+// scatter plot of one sample in the rectangle (x, y, w, h)
+function scatterSvg(smp,x,y,w,h,small){
+  const b=box(), px=v=>x+(v-b.x0)/(b.x1-b.x0)*w, py=v=>y+h-(v-b.y0)/(b.y1-b.y0)*h, id='cp'+(clipNo++);
+  let s=`<line x1="${px(0).toFixed(1)}" y1="${y}" x2="${px(0).toFixed(1)}" y2="${y+h}" class="ax" stroke-dasharray="2 4"/>`+
+        `<line x1="${x}" y1="${py(0).toFixed(1)}" x2="${x+w}" y2="${py(0).toFixed(1)}" class="ax" stroke-dasharray="2 4"/>`;
+  if(smp){
+    const n=smp.x.length, rad=small?(n<=50?2.1:n<=200?1.5:1):(n<=50?4:n<=200?3:2), op=n<=50?0.8:n<=200?0.6:0.4;
+    let ins='', outs='';
+    for(let i=0;i<n;i++){
+      const vx=smp.x[i], vy=smp.y[i], cx=Math.min(b.x1,Math.max(b.x0,vx)), cy=Math.min(b.y1,Math.max(b.y0,vy));
+      const c=`cx="${px(cx).toFixed(1)}" cy="${py(cy).toFixed(1)}"`;
+      if(cx===vx && cy===vy) ins+=`<circle ${c} r="${rad}"/>`; else outs+=`<circle ${c} r="${Math.max(rad,2)}"/>`;
+    }
+    s+=`<g fill="var(--blue)" fill-opacity="${op}">${ins}</g>`;
+    if(outs) s+=`<g fill="var(--bg)" stroke="var(--blue)" stroke-width="1.3">${outs}</g>`;
+    const ya=smp.my+smp.b*(b.x0-smp.mx), yb=smp.my+smp.b*(b.x1-smp.mx);
+    s+=`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`+
+       `<line clip-path="url(#${id})" x1="${x}" y1="${py(ya).toFixed(1)}" x2="${x+w}" y2="${py(yb).toFixed(1)}" stroke="var(--orange)" stroke-width="${small?1.6:2.4}"/>`;
+  }
+  return s+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" class="ax"/>`;
+}
+function renderMain(st){
+  clipNo=0;
+  const SX=52, SY=50, SW=278, b=box(); let s='';
+  // ----- left: the current sample -----
+  s+=`<text x="${SX}" y="20" font-weight="700">${S.cur?`This sample: r = <tspan fill="var(--orange)">${f(S.cur.r,2)}</tspan>`:'No sample yet'}</text>`;
+  s+=scatterSvg(S.cur,SX,SY,SW,SW,false);
+  const px=v=>SX+(v-b.x0)/(b.x1-b.x0)*SW, py=v=>SY+SW-(v-b.y0)/(b.y1-b.y0)*SW;
+  const stx=(b.x1-b.x0)>9?2:1;
+  for(let v=Math.ceil(b.x0/stx)*stx;v<=b.x1;v+=stx) s+=`<line x1="${px(v).toFixed(1)}" y1="${SY+SW}" x2="${px(v).toFixed(1)}" y2="${SY+SW+4}" class="ax"/><text class="tk" x="${px(v).toFixed(1)}" y="${SY+SW+17}" text-anchor="middle">${f(v,0)}</text>`;
+  const sty=(b.y1-b.y0)>9?2:1;
+  for(let v=Math.ceil(b.y0/sty)*sty;v<=b.y1;v+=sty) s+=`<line x1="${SX-4}" y1="${py(v).toFixed(1)}" x2="${SX}" y2="${py(v).toFixed(1)}" class="ax"/><text class="tk" x="${SX-8}" y="${(py(v)+4).toFixed(1)}" text-anchor="end">${f(v,0)}</text>`;
+  s+=`<text class="tk" x="${SX+SW/2}" y="${SY+SW+33}" text-anchor="middle">variable 1 (standard deviations)</text>`;
+  s+=`<text class="tk" transform="translate(14 ${SY+SW/2}) rotate(-90)" text-anchor="middle">variable 2 (standard deviations)</text>`;
+  if(!S.cur) s+=`<text class="tk" x="${SX+SW/2}" y="${SY+SW/2-8}" text-anchor="middle">the first sample appears here</text>`;
+
+  // ----- right: histogram of r -----
+  const X0=424, X1=936, Y0=SY+SW, Y1=SY+6, N=S.N, T=S.th, nb=S.n<=50?40:S.n<=200?80:160, w=2/nb, cnt=new Array(nb).fill(0);
+  for(let i=0;i<N;i++){ let k=Math.floor((S.rs[i]+1)/w); if(k>=nb) k=nb-1; if(k<0) k=0; cnt[k]++; }
+  let ymax=1; for(let k=0;k<nb;k++) if(cnt[k]>ymax) ymax=cnt[k];
+  ymax=Math.max(ymax,N*w*T.peak)*1.12;
+  const hx=r=>X0+(r+1)/2*(X1-X0), hy=c=>Y0-c/ymax*(Y0-Y1);
+  s+=`<text x="${X0}" y="20" font-weight="700">Sample correlations of ${big(N)} ${N===1?'sample':'samples'}</text>`;
+  if(st && N>=40) s+=`<rect x="${hx(st.lo).toFixed(1)}" y="${Y1}" width="${(hx(st.hi)-hx(st.lo)).toFixed(1)}" height="${Y0-Y1}" fill="var(--goldFill)" opacity="0.7"/>`;
+  const ys=Math.max(1,niceStep(ymax,4));
+  for(let c=0;c<=ymax;c+=ys) s+=`<line x1="${X0}" y1="${hy(c).toFixed(1)}" x2="${X1}" y2="${hy(c).toFixed(1)}" class="ax"${c?' stroke-dasharray="2 5"':''}/><text class="tk" x="${X0-7}" y="${(hy(c)+4).toFixed(1)}" text-anchor="end">${big(c)}</text>`;
+  let bars='';
+  for(let k=0;k<nb;k++) if(cnt[k]) bars+=`<rect x="${(hx(-1+k*w)+0.4).toFixed(1)}" y="${hy(cnt[k]).toFixed(1)}" width="${Math.max(0.6,(X1-X0)/nb-0.8).toFixed(1)}" height="${(Y0-hy(cnt[k])).toFixed(1)}"/>`;
+  s+=`<g fill="var(--blueFill)" stroke="var(--blue)" stroke-width="0.7">${bars}</g>`;
+  if(N>0){ let d=''; for(let i=0;i<=G;i+=8) d+=(i?'L':'M')+hx(-1+i*T.h).toFixed(1)+' '+hy(N*w*T.pdf[i]).toFixed(1);
+    s+=`<path d="${d}" fill="none" stroke="var(--violet)" stroke-width="2.2"/>`; }
+  s+=`<line x1="${hx(S.rho).toFixed(1)}" y1="${Y1-10}" x2="${hx(S.rho).toFixed(1)}" y2="${Y0}" stroke="var(--ink)" stroke-width="1.3"/>`+
+     `<text class="el" x="${hx(S.rho).toFixed(1)}" y="${Y1-14}" text-anchor="middle" font-weight="600">&rho; = ${f(S.rho,2)}</text>`;
+  if(st && N>=40){
+    s+=`<line x1="${hx(st.lo).toFixed(1)}" y1="${Y1}" x2="${hx(st.lo).toFixed(1)}" y2="${Y0}" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5 4"/>`+
+       `<line x1="${hx(st.hi).toFixed(1)}" y1="${Y1}" x2="${hx(st.hi).toFixed(1)}" y2="${Y0}" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5 4"/>`+
+       `<text class="el" x="${(hx(st.lo)+(st.lo<-0.86?5:-5)).toFixed(1)}" y="${Y1+13}" text-anchor="${st.lo<-0.86?'start':'end'}" fill="var(--gold)" font-weight="600">${f(st.lo,2)}</text>`+
+       `<text class="el" x="${(hx(st.hi)+(st.hi>0.86?-5:5)).toFixed(1)}" y="${Y1+13}" text-anchor="${st.hi>0.86?'end':'start'}" fill="var(--gold)" font-weight="600">${f(st.hi,2)}</text>`;
+  }
+  if(S.cur){ const cx=hx(S.cur.r), left=S.cur.r>0.82 || (S.cur.r<S.rho && S.cur.r>-0.82);
+    s+=`<line x1="${cx.toFixed(1)}" y1="${Y1+24}" x2="${cx.toFixed(1)}" y2="${Y0}" stroke="var(--orange)" stroke-width="2"/>`+
+       `<path d="M${cx.toFixed(1)} ${Y0+1}l-6 10h12z" fill="var(--orange)"/>`+
+       `<text class="el" x="${(cx+(left?-6:6)).toFixed(1)}" y="${Y1+36}" text-anchor="${left?'end':'start'}" fill="var(--orange)" font-weight="700">r = ${f(S.cur.r,2)}</text>`; }
+  s+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="var(--ink2)" stroke-width="1"/>`;
+  for(let i=-10;i<=10;i++){ const r=i/10, major=i%5===0;
+    s+=`<line x1="${hx(r).toFixed(1)}" y1="${Y0}" x2="${hx(r).toFixed(1)}" y2="${Y0+(major?6:3)}" class="ax"/>`;
+    if(major) s+=`<text class="tk" x="${hx(r).toFixed(1)}" y="${Y0+24}" text-anchor="middle">${f(r,1)}</text>`; }
+  s+=`<text class="tk" x="${(X0+X1)/2}" y="${Y0+38}" text-anchor="middle">sample correlation r</text>`;
+  s+=`<text class="tk" transform="translate(${X0-46} ${(Y0+Y1)/2}) rotate(-90)" text-anchor="middle">number of samples</text>`;
+  if(!N) s+=`<text class="tk" x="${(X0+X1)/2}" y="${(Y0+Y1)/2}" text-anchor="middle">no samples yet</text>`;
+  $('g0').innerHTML=s;
+}
+function gallery(){ S.gal=[]; for(let i=0;i<12;i++) S.gal.push(sample(S.n,true)); renderGallery(); }
+function renderGallery(){
+  let s=''; const cw=160, pw=126, ph=126;
+  S.gal.forEach((g,i)=>{ const col=i%6, row=Math.floor(i/6), x=col*cw+(cw-pw)/2, y=30+row*(ph+44);
+    s+=`<text x="${x+pw/2}" y="${y-8}" text-anchor="middle" font-weight="600">r = ${f(g.r,2)}</text>`+scatterSvg(g,x,y,pw,ph,true); });
+  $('g1').innerHTML=s;
+}
+// middle range for normal data for all sample sizes of the lower plot and of the table
+function funnel(){
+  const al=(1-S.conf)/2, one=n=>{ const T=(n===S.n?S.th:theory(n,S.rho)); return [tq(T,al),tq(T,1-al)]; };
+  const tn=NT.includes(S.n)?NT.slice():NT.concat([S.n]).sort((a,b)=>a-b);
+  S.fun={n:NF, q:NF.map(one), tn, tq:tn.map(one)};
+  let h='<tr><th>Sample size n</th>'+tn.map(n=>`<th${n===S.n?' class="mv"':''}>${big(n)}</th>`).join('')+'</tr>';
+  h+='<tr><td>from</td>'+S.fun.tq.map((q,i)=>`<td${tn[i]===S.n?' class="mv"':''}>${f(q[0],3)}</td>`).join('')+'</tr>';
+  h+='<tr><td>to</td>'+S.fun.tq.map((q,i)=>`<td${tn[i]===S.n?' class="mv"':''}>${f(q[1],3)}</td>`).join('')+'</tr>';
+  $('tab2').innerHTML=h;
+}
+function renderFunnel(st){
+  const X0=64, X1=930, Y0=246, Y1=16, L0=Math.log(5), L1=Math.log(1000), lx=n=>X0+(Math.log(n)-L0)/(L1-L0)*(X1-X0), py=r=>Y0-(r+1)/2*(Y0-Y1), F=S.fun;
+  let s='';
+  for(const r of [-1,-0.5,0,0.5,1]) s+=`<line x1="${X0}" y1="${py(r).toFixed(1)}" x2="${X1}" y2="${py(r).toFixed(1)}" class="ax"${r===-1?'':' stroke-dasharray="2 5"'}/><text class="tk" x="${X0-8}" y="${(py(r)+4).toFixed(1)}" text-anchor="end">${f(r,1)}</text>`;
+  for(const n of [5,10,20,50,100,200,500,1000]) s+=`<line x1="${lx(n).toFixed(1)}" y1="${Y0}" x2="${lx(n).toFixed(1)}" y2="${Y0+5}" class="ax"/><text class="tk" x="${lx(n).toFixed(1)}" y="${Y0+19}" text-anchor="middle">${big(n)}</text>`;
+  let up='', dn='';
+  F.n.forEach((n,i)=>{ up+=(i?'L':'M')+lx(n).toFixed(1)+' '+py(F.q[i][1]).toFixed(1); dn=`L${lx(n).toFixed(1)} ${py(F.q[i][0]).toFixed(1)}`+dn; });
+  s+=`<path d="${up}${dn}Z" fill="var(--goldFill)" stroke="var(--gold)" stroke-width="1.5"/>`;
+  s+=`<line x1="${X0}" y1="${py(S.rho).toFixed(1)}" x2="${X1}" y2="${py(S.rho).toFixed(1)}" stroke="var(--ink)" stroke-width="1.3"/>`+
+     `<text class="el" x="${X0+8}" y="${(py(S.rho)-6).toFixed(1)}" text-anchor="start" font-weight="600">&rho; = ${f(S.rho,2)}</text>`;
+  const al=(1-S.conf)/2, lo=tq(S.th,al), hi=tq(S.th,1-al), cx=lx(S.n), right=cx>X1-70;
+  s+=`<line x1="${cx.toFixed(1)}" y1="${py(hi).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${py(lo).toFixed(1)}" stroke="var(--orange)" stroke-width="3"/>`+
+     `<text class="el" x="${(cx+(right?-9:9)).toFixed(1)}" y="${(py(hi)-5).toFixed(1)}" text-anchor="${right?'end':'start'}" fill="var(--orange)" font-weight="700">${f(hi,2)}</text>`+
+     `<text class="el" x="${(cx+(right?-9:9)).toFixed(1)}" y="${(py(lo)+15).toFixed(1)}" text-anchor="${right?'end':'start'}" fill="var(--orange)" font-weight="700">${f(lo,2)}</text>`;
+  if(st && st.N>=40) s+=`<circle cx="${cx.toFixed(1)}" cy="${py(st.hi).toFixed(1)}" r="4.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="${cx.toFixed(1)}" cy="${py(st.lo).toFixed(1)}" r="4.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5"/>`;
+  s+=`<text class="tk" x="${(X0+X1)/2}" y="${Y0+38}" text-anchor="middle">sample size n (logarithmic scale)</text>`;
+  s+=`<text class="tk" transform="translate(16 ${(Y0+Y1)/2}) rotate(-90)" text-anchor="middle">sample correlation r</text>`;
+  $('g2').innerHTML=s;
+}
+function legendHtml(items){ return items.map(it=>`<span><i class="${it[0]}" style="${it[0]==='ln'||it[0]==='ds'?'border-color':'background'}:var(--${it[1]})${it[3]||''}"></i>${it[2]}</span>`).join(''); }
+function render(){
+  const st=S.N?stats():null, T=S.th, al=(1-S.conf)/2, lo=tq(T,al), hi=tq(T,1-al), lev=Math.round(S.conf*100), ok=st && st.N>=40;
+  $('o_n').textContent=big(S.n); $('o_rho').textContent=f(S.rho,2);
+  $('dist_hint').textContent=S.dist==='normal'?'the assumption of the classical test':'the violet curve is exact only for normal data';
+  $('c_r').textContent=S.cur?f(S.cur.r,2):'–';
+  $('c_r_s').textContent=S.N?`sample ${big(S.N)} of ${big(NSIM)}`:'no sample yet';
+  $('c_rng_k').textContent=`Middle ${lev}% of the simulated r`;
+  $('c_rng').textContent=ok?`${f(st.lo,2)} to ${f(st.hi,2)}`:'–';
+  $('c_rng_s').textContent=`exact for normal data: ${f(lo,3)} to ${f(hi,3)}`;
+  $('c_sd').textContent=ok?f(st.sd,3):'–';
+  $('c_sd_s').textContent=`exact for normal data: ${f(T.sd,3)}`;
+  $('c_ext').textContent=st?`r = ${f(st.ext,2)}`:'–';
+  $('c_ext_s').textContent=st?`in ${big(st.N)} ${st.N===1?'sample':'samples'}, ${f(Math.abs(st.ext-S.rho),2)} away from ρ`:'';
+  let o=`Samples of <b>n = ${big(S.n)}</b> persons, true correlation <b>&rho; = ${f(S.rho,2)}</b>, ${DNAME[S.dist]}. For normal data the middle ${lev}% of the sample correlations reach from <b>${f(lo,2)}</b> to <b>${f(hi,2)}</b>.`;
+  if(ok) o+=` In this run of ${big(st.N)} samples they reach from ${f(st.lo,2)} to ${f(st.hi,2)}, and the sample furthest from the truth has r = ${f(st.ext,2)}.`;
+  else o+=` The numbers of the run appear after 40 samples.`;
+  $('obs').innerHTML=o;
+  renderMain(st);
+  let h='<tr><th>r misses the true correlation by more than</th>'+CUT.map(c=>`<th>${f(c,1)}</th>`).join('')+'</tr>';
+  h+=`<tr><td>Share of the ${st?big(st.N):0} simulated samples</td>`+CUT.map((c,j)=>`<td>${st?pc(st.share[j]):'–'}</td>`).join('')+'</tr>';
+  h+='<tr><td>Exact for normal data</td>'+CUT.map(c=>`<td>${pc(1-(tcdf(T,S.rho+c)-tcdf(T,S.rho-c)))}</td>`).join('')+'</tr>';
+  $('tab').innerHTML=h;
+  renderFunnel(st);
+  $('l0').innerHTML=legendHtml([['dt','blue','one person of the sample'],['ln','orange','regression line and r of this sample'],['','blueFill','sample correlations so far',';outline:1px solid var(--blue)'],
+    ['ln','violet','exact distribution for normal data'],['ds','gold',`middle ${lev}% of the simulated samples`],['ln','ink','true correlation ρ']]);
+  $('l2').innerHTML=legendHtml([['','goldFill',`middle ${lev}% for normal data (exact)`,';outline:1px solid var(--gold)'],['ln','orange','chosen sample size'],['dt','blue','simulated in this run'],['ln','ink','true correlation ρ']]);
+}
+
+// ---------- control ----------
+function stop(){ if(S.timer!==null){ clearTimeout(S.timer); S.timer=null; } if(S.playing){ S.playing=false; $('bplay').textContent='Watch it build up'; } }
+function clearRun(){ S.N=0; S.pos=0; S.cur=null; S.spare=null; }
+function fillFast(){
+  const t0=Date.now(); while(S.N<NSIM && Date.now()-t0<14) add(Math.min(50,NSIM-S.N));
+  render(); S.timer=S.N<NSIM?setTimeout(fillFast,0):null;
+}
+function restart(){ stop(); clearRun(); S.th=theory(S.n,S.rho); funnel(); gallery(); fillFast(); }
+function play(){
+  if(S.playing){ stop(); return; }
+  stop(); clearRun(); S.playing=true; $('bplay').textContent='Stop';
+  const step=()=>{ if(!S.playing) return; const N=S.N; let k, d;
+    if(N<8){ k=1; d=520; } else if(N<30){ k=1; d=110; } else if(N<150){ k=4; d=45; } else if(N<1000){ k=30; d=30; } else { k=450; d=30; }
+    const t0=Date.now(); let done=0;
+    while(done<k && S.N<NSIM && (done<1 || Date.now()-t0<14)){ const m=Math.min(k-done,25,NSIM-S.N); add(m); done+=m; }
+    render();
+    if(S.N<NSIM) S.timer=setTimeout(step,d); else { S.timer=null; S.playing=false; $('bplay').textContent='Watch it build up'; } };
+  render(); S.timer=setTimeout(step,300);
+}
+function one(){ stop(); if(S.N<NSIM) add(1); else { S.cur=sample(S.n,true); S.rs[S.pos++%NSIM]=S.cur.r; } render(); }
+function readControls(){ S.n=NSZ[+$('n').value]; S.rho=Math.round(+$('rho').value*100)/100; S.dist=$('dist').value; S.conf=+$('conf').value; }
+
+S.rnd=rng(20261207);
+$('n').oninput=()=>{ readControls(); restart(); };
+$('rho').oninput=()=>{ readControls(); restart(); };
+$('dist').onchange=()=>{ readControls(); restart(); };
+$('conf').onchange=()=>{ readControls(); funnel(); render(); };
+$('bplay').onclick=play;
+$('bone').onclick=one;
+$('ball').onclick=()=>{ stop(); clearRun(); fillFast(); };
+$('bgal').onclick=gallery;
+readControls(); restart();
+</script>
+</body>
+</html>
