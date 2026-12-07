@@ -1085,6 +1085,52 @@ Hence, the <span class="math inline">\(p\)</span>-value is:</p>
 <div class="sourceCode" id="cb183"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb183-1"><a href="nhst.html#cb183-1" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span><span class="fl">9.078319</span>, <span class="at">df =</span> <span class="dv">9</span>) <span class="sc">*</span> <span class="dv">2</span> <span class="co"># two-sided</span></span></code></pre></div>
 <pre><code>## [1] 7.953381e-06</code></pre>
 <p>This matches the output of the <code>t.test</code> function in R.</p>
+<p><strong>Confidence interval and test are equivalent:</strong></p>
+<p>The two-sided test above reports a 94 percent confidence interval from <span class="math inline">\(17.888\)</span> to <span class="math inline">\(20.612\)</span>.
+What happens if we use these two limits as <span class="math inline">\(\mu_0\)</span>?</p>
+<div class="sourceCode" id="cb185"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb185-1"><a href="nhst.html#cb185-1" tabindex="-1"></a><span class="fu">t.test</span>(my_data<span class="sc">$</span>weight, <span class="at">mu =</span> <span class="fl">17.888</span>,</span>
+<span id="cb185-2"><a href="nhst.html#cb185-2" tabindex="-1"></a>       <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>, <span class="at">conf.level =</span> <span class="fl">0.94</span>)</span></code></pre></div>
+<pre><code>## 
+##  One Sample t-test
+## 
+## data:  my_data$weight
+## t = 2.1504, df = 9, p-value = 0.06
+## alternative hypothesis: true mean is not equal to 17.888
+## 94 percent confidence interval:
+##  17.888 20.612
+## sample estimates:
+## mean of x 
+##     19.25</code></pre>
+<div class="sourceCode" id="cb187"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb187-1"><a href="nhst.html#cb187-1" tabindex="-1"></a><span class="fu">t.test</span>(my_data<span class="sc">$</span>weight, <span class="at">mu =</span> <span class="fl">20.612</span>,</span>
+<span id="cb187-2"><a href="nhst.html#cb187-2" tabindex="-1"></a>       <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>, <span class="at">conf.level =</span> <span class="fl">0.94</span>)</span></code></pre></div>
+<pre><code>## 
+##  One Sample t-test
+## 
+## data:  my_data$weight
+## t = -2.1504, df = 9, p-value = 0.06
+## alternative hypothesis: true mean is not equal to 20.612
+## 94 percent confidence interval:
+##  17.888 20.612
+## sample estimates:
+## mean of x 
+##     19.25</code></pre>
+<p>In both cases, the <span class="math inline">\(p\)</span>-value is <span class="math inline">\(0.06 = 1 - 0.94\)</span>. The limits of the interval are exactly the border:</p>
+<ul>
+<li>For every <span class="math inline">\(\mu_0\)</span> between <span class="math inline">\(17.888\)</span> and <span class="math inline">\(20.612\)</span>, the <span class="math inline">\(p\)</span>-value is larger than <span class="math inline">\(0.06\)</span>,
+and we would not reject <span class="math inline">\(H_0: \mu = \mu_0\)</span> at <span class="math inline">\(\alpha = 0.06\)</span>.</li>
+<li>For every <span class="math inline">\(\mu_0\)</span> outside the interval, the <span class="math inline">\(p\)</span>-value is smaller than <span class="math inline">\(0.06\)</span>.
+Our <span class="math inline">\(\mu_0 = 25\)</span> from above lies far outside.</li>
+</ul>
+<p>As with the <a href="nhst.html#binomial-test">binomial test</a>, the 94 percent confidence interval contains exactly those values <span class="math inline">\(\mu_0\)</span>
+for which the two-sided test would not reject <span class="math inline">\(H_0\)</span> at the 6% level.</p>
+<p>With <code>alternative = "less"</code>, the 94 percent confidence interval is <span class="math inline">\(-\infty\)</span> to <span class="math inline">\(20.338\)</span>.
+It contains exactly those values <span class="math inline">\(\mu_0\)</span> for which the one-sided test of <span class="math inline">\(H_0: \mu \ge \mu_0\)</span> against <span class="math inline">\(H_1: \mu &lt; \mu_0\)</span>
+would not reject <span class="math inline">\(H_0\)</span> at the 6% level. At <span class="math inline">\(\mu_0 = 20.338\)</span>, the <span class="math inline">\(p\)</span>-value is <span class="math inline">\(0.06\)</span>.
+For every larger <span class="math inline">\(\mu_0\)</span> it is smaller, for every smaller <span class="math inline">\(\mu_0\)</span> it is larger.</p>
+<p>There is no lower limit, because this test looks in one direction only.
+A sample mean of <span class="math inline">\(19.25\)</span> can speak for “the true mean is smaller than <span class="math inline">\(\mu_0\)</span>” only if <span class="math inline">\(\mu_0\)</span> is large.
+However small we choose <span class="math inline">\(\mu_0\)</span>, this test will never reject <span class="math inline">\(H_0\)</span>.</p>
+<p>With <code>alternative = "greater"</code>, we get the mirror image: <span class="math inline">\(18.162\)</span> to <span class="math inline">\(\infty\)</span>.</p>
 <p><strong><a href="https://en.wikipedia.org/wiki/Student%27s_t-test#Assumptions">Assumptions of the <span class="math inline">\(t\)</span>-test</a></strong>:</p>
 <p>You will often see that researchers check if the <em>data</em> is normally distributed.
 This is not strictly necessary. Merely <span class="math inline">\(\bar{X}\)</span> (instead of the raw data) must be normally distributed, which is
@@ -1096,44 +1142,44 @@ This is always true
 and is probably the reason for testing for normality of the data.</p>
 <p>Another assumption is that <span class="math inline">\(\frac{s^2(n-1)}{\sigma^2} \sim \chi^2_{n-1}\)</span></p>
 <p><strong>Let’s try to verify this assumption empirically:</strong></p>
-<div class="sourceCode" id="cb185"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb185-1"><a href="nhst.html#cb185-1" tabindex="-1"></a><span class="co"># Load necessary libraries</span></span>
-<span id="cb185-2"><a href="nhst.html#cb185-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb185-3"><a href="nhst.html#cb185-3" tabindex="-1"></a></span>
-<span id="cb185-4"><a href="nhst.html#cb185-4" tabindex="-1"></a><span class="co"># Parameters</span></span>
-<span id="cb185-5"><a href="nhst.html#cb185-5" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10</span>            <span class="co"># Sample size</span></span>
-<span id="cb185-6"><a href="nhst.html#cb185-6" tabindex="-1"></a>mu_0 <span class="ot">&lt;-</span> <span class="dv">25</span>         <span class="co"># Mean under null hypothesis</span></span>
-<span id="cb185-7"><a href="nhst.html#cb185-7" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">1</span>         <span class="co"># Standard deviation</span></span>
-<span id="cb185-8"><a href="nhst.html#cb185-8" tabindex="-1"></a>num_simulations <span class="ot">&lt;-</span> <span class="dv">10000</span>  <span class="co"># Number of simulations</span></span>
-<span id="cb185-9"><a href="nhst.html#cb185-9" tabindex="-1"></a></span>
-<span id="cb185-10"><a href="nhst.html#cb185-10" tabindex="-1"></a><span class="co"># Simulations</span></span>
-<span id="cb185-11"><a href="nhst.html#cb185-11" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)  <span class="co"># For reproducibility</span></span>
-<span id="cb185-12"><a href="nhst.html#cb185-12" tabindex="-1"></a>chi_squared_values <span class="ot">&lt;-</span> <span class="fu">numeric</span>(num_simulations)</span>
-<span id="cb185-13"><a href="nhst.html#cb185-13" tabindex="-1"></a></span>
-<span id="cb185-14"><a href="nhst.html#cb185-14" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>num_simulations) {</span>
-<span id="cb185-15"><a href="nhst.html#cb185-15" tabindex="-1"></a>  <span class="co"># Generate random sample</span></span>
-<span id="cb185-16"><a href="nhst.html#cb185-16" tabindex="-1"></a>  sample <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> mu_0, <span class="at">sd =</span> sigma)</span>
-<span id="cb185-17"><a href="nhst.html#cb185-17" tabindex="-1"></a>  <span class="co"># Calculate sample variance</span></span>
-<span id="cb185-18"><a href="nhst.html#cb185-18" tabindex="-1"></a>  sample_variance <span class="ot">&lt;-</span> <span class="fu">var</span>(sample)</span>
-<span id="cb185-19"><a href="nhst.html#cb185-19" tabindex="-1"></a>  <span class="co"># Calculate chi-squared value</span></span>
-<span id="cb185-20"><a href="nhst.html#cb185-20" tabindex="-1"></a>  chi_squared_values[i] <span class="ot">&lt;-</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sample_variance <span class="sc">/</span> sigma<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb185-21"><a href="nhst.html#cb185-21" tabindex="-1"></a>}</span>
-<span id="cb185-22"><a href="nhst.html#cb185-22" tabindex="-1"></a></span>
-<span id="cb185-23"><a href="nhst.html#cb185-23" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">chi_squared =</span> chi_squared_values) <span class="sc">%&gt;%</span></span>
-<span id="cb185-24"><a href="nhst.html#cb185-24" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> chi_squared)) <span class="sc">+</span></span>
-<span id="cb185-25"><a href="nhst.html#cb185-25" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)), <span class="at">bins =</span> <span class="dv">50</span>,</span>
-<span id="cb185-26"><a href="nhst.html#cb185-26" tabindex="-1"></a>                 <span class="at">fill =</span> <span class="st">&quot;lightblue&quot;</span>, <span class="at">color =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
-<span id="cb185-27"><a href="nhst.html#cb185-27" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dchisq, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>),</span>
-<span id="cb185-28"><a href="nhst.html#cb185-28" tabindex="-1"></a>                <span class="at">color =</span> <span class="st">&quot;red&quot;</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb185-29"><a href="nhst.html#cb185-29" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb185-30"><a href="nhst.html#cb185-30" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">expression</span>(<span class="st">&quot;Empirical Verification of &quot;</span> <span class="sc">~</span> chi<span class="sc">^</span><span class="dv">2</span> <span class="sc">~</span> <span class="st">&quot; Distribution&quot;</span>),</span>
-<span id="cb185-31"><a href="nhst.html#cb185-31" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Value&quot;</span>,</span>
-<span id="cb185-32"><a href="nhst.html#cb185-32" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
-<span id="cb185-33"><a href="nhst.html#cb185-33" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb185-34"><a href="nhst.html#cb185-34" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb185-35"><a href="nhst.html#cb185-35" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
-<span id="cb185-36"><a href="nhst.html#cb185-36" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>)</span>
-<span id="cb185-37"><a href="nhst.html#cb185-37" tabindex="-1"></a>  )</span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-61-1.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb189"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb189-1"><a href="nhst.html#cb189-1" tabindex="-1"></a><span class="co"># Load necessary libraries</span></span>
+<span id="cb189-2"><a href="nhst.html#cb189-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb189-3"><a href="nhst.html#cb189-3" tabindex="-1"></a></span>
+<span id="cb189-4"><a href="nhst.html#cb189-4" tabindex="-1"></a><span class="co"># Parameters</span></span>
+<span id="cb189-5"><a href="nhst.html#cb189-5" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10</span>            <span class="co"># Sample size</span></span>
+<span id="cb189-6"><a href="nhst.html#cb189-6" tabindex="-1"></a>mu_0 <span class="ot">&lt;-</span> <span class="dv">25</span>         <span class="co"># Mean under null hypothesis</span></span>
+<span id="cb189-7"><a href="nhst.html#cb189-7" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">1</span>         <span class="co"># Standard deviation</span></span>
+<span id="cb189-8"><a href="nhst.html#cb189-8" tabindex="-1"></a>num_simulations <span class="ot">&lt;-</span> <span class="dv">10000</span>  <span class="co"># Number of simulations</span></span>
+<span id="cb189-9"><a href="nhst.html#cb189-9" tabindex="-1"></a></span>
+<span id="cb189-10"><a href="nhst.html#cb189-10" tabindex="-1"></a><span class="co"># Simulations</span></span>
+<span id="cb189-11"><a href="nhst.html#cb189-11" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)  <span class="co"># For reproducibility</span></span>
+<span id="cb189-12"><a href="nhst.html#cb189-12" tabindex="-1"></a>chi_squared_values <span class="ot">&lt;-</span> <span class="fu">numeric</span>(num_simulations)</span>
+<span id="cb189-13"><a href="nhst.html#cb189-13" tabindex="-1"></a></span>
+<span id="cb189-14"><a href="nhst.html#cb189-14" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>num_simulations) {</span>
+<span id="cb189-15"><a href="nhst.html#cb189-15" tabindex="-1"></a>  <span class="co"># Generate random sample</span></span>
+<span id="cb189-16"><a href="nhst.html#cb189-16" tabindex="-1"></a>  sample <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> mu_0, <span class="at">sd =</span> sigma)</span>
+<span id="cb189-17"><a href="nhst.html#cb189-17" tabindex="-1"></a>  <span class="co"># Calculate sample variance</span></span>
+<span id="cb189-18"><a href="nhst.html#cb189-18" tabindex="-1"></a>  sample_variance <span class="ot">&lt;-</span> <span class="fu">var</span>(sample)</span>
+<span id="cb189-19"><a href="nhst.html#cb189-19" tabindex="-1"></a>  <span class="co"># Calculate chi-squared value</span></span>
+<span id="cb189-20"><a href="nhst.html#cb189-20" tabindex="-1"></a>  chi_squared_values[i] <span class="ot">&lt;-</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sample_variance <span class="sc">/</span> sigma<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb189-21"><a href="nhst.html#cb189-21" tabindex="-1"></a>}</span>
+<span id="cb189-22"><a href="nhst.html#cb189-22" tabindex="-1"></a></span>
+<span id="cb189-23"><a href="nhst.html#cb189-23" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">chi_squared =</span> chi_squared_values) <span class="sc">%&gt;%</span></span>
+<span id="cb189-24"><a href="nhst.html#cb189-24" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> chi_squared)) <span class="sc">+</span></span>
+<span id="cb189-25"><a href="nhst.html#cb189-25" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)), <span class="at">bins =</span> <span class="dv">50</span>,</span>
+<span id="cb189-26"><a href="nhst.html#cb189-26" tabindex="-1"></a>                 <span class="at">fill =</span> <span class="st">&quot;lightblue&quot;</span>, <span class="at">color =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb189-27"><a href="nhst.html#cb189-27" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dchisq, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb189-28"><a href="nhst.html#cb189-28" tabindex="-1"></a>                <span class="at">color =</span> <span class="st">&quot;red&quot;</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb189-29"><a href="nhst.html#cb189-29" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb189-30"><a href="nhst.html#cb189-30" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">expression</span>(<span class="st">&quot;Empirical Verification of &quot;</span> <span class="sc">~</span> chi<span class="sc">^</span><span class="dv">2</span> <span class="sc">~</span> <span class="st">&quot; Distribution&quot;</span>),</span>
+<span id="cb189-31"><a href="nhst.html#cb189-31" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Value&quot;</span>,</span>
+<span id="cb189-32"><a href="nhst.html#cb189-32" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
+<span id="cb189-33"><a href="nhst.html#cb189-33" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb189-34"><a href="nhst.html#cb189-34" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb189-35"><a href="nhst.html#cb189-35" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb189-36"><a href="nhst.html#cb189-36" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>)</span>
+<span id="cb189-37"><a href="nhst.html#cb189-37" tabindex="-1"></a>  )</span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-62-1.png" alt="" width="672" /></p>
 <p>This assumption seems to be met.</p>
 <p>The last assumption listed is that <span class="math inline">\(Z = \bar{X} - \mu\)</span> and <span class="math inline">\(s\)</span> are independent.
 <span class="math inline">\(Z\)</span> measures how far <span class="math inline">\(\bar{X}\)</span> is from <span class="math inline">\(\mu\)</span>. Independence would mean here
@@ -1148,31 +1194,31 @@ has the same distribution.</p>
 <p><span class="math inline">\(H_0: \mu_1 = \mu_2\)</span></p>
 <p><span class="math inline">\(H_1: \mu_1 \ne \mu_2\)</span></p>
 <p>Let’s jump right in and use our example from the previous chapter where we performed the Bayesian <span class="math inline">\(t\)</span>-test:</p>
-<div class="sourceCode" id="cb186"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb186-1"><a href="nhst.html#cb186-1" tabindex="-1"></a>(y1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">5</span>, <span class="dv">0</span>, <span class="fl">1.2</span>, <span class="fl">1.2</span>, <span class="fl">1.2</span>, <span class="fl">1.9</span>, <span class="fl">2.4</span>, <span class="dv">3</span>) <span class="sc">*</span> <span class="dv">100</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb190"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb190-1"><a href="nhst.html#cb190-1" tabindex="-1"></a>(y1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">5</span>, <span class="dv">0</span>, <span class="fl">1.2</span>, <span class="fl">1.2</span>, <span class="fl">1.2</span>, <span class="fl">1.9</span>, <span class="fl">2.4</span>, <span class="dv">3</span>) <span class="sc">*</span> <span class="dv">100</span>)</span></code></pre></div>
 <pre><code>## [1] -50   0 120 120 120 190 240 300</code></pre>
-<div class="sourceCode" id="cb188"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb188-1"><a href="nhst.html#cb188-1" tabindex="-1"></a>(y2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.2</span>, <span class="sc">-</span><span class="fl">1.2</span>, <span class="sc">-</span>.<span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">0</span>, .<span class="dv">5</span>, <span class="fl">1.1</span>, <span class="fl">1.9</span>) <span class="sc">*</span> <span class="dv">100</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb192"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb192-1"><a href="nhst.html#cb192-1" tabindex="-1"></a>(y2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.2</span>, <span class="sc">-</span><span class="fl">1.2</span>, <span class="sc">-</span>.<span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">0</span>, .<span class="dv">5</span>, <span class="fl">1.1</span>, <span class="fl">1.9</span>) <span class="sc">*</span> <span class="dv">100</span>)</span></code></pre></div>
 <pre><code>## [1] -120 -120  -50    0    0   50  110  190</code></pre>
-<div class="sourceCode" id="cb190"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb190-1"><a href="nhst.html#cb190-1" tabindex="-1"></a><span class="fu">length</span>(y1)</span></code></pre></div>
+<div class="sourceCode" id="cb194"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb194-1"><a href="nhst.html#cb194-1" tabindex="-1"></a><span class="fu">length</span>(y1)</span></code></pre></div>
 <pre><code>## [1] 8</code></pre>
-<div class="sourceCode" id="cb192"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb192-1"><a href="nhst.html#cb192-1" tabindex="-1"></a><span class="fu">length</span>(y2)</span></code></pre></div>
+<div class="sourceCode" id="cb196"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb196-1"><a href="nhst.html#cb196-1" tabindex="-1"></a><span class="fu">length</span>(y2)</span></code></pre></div>
 <pre><code>## [1] 8</code></pre>
-<div class="sourceCode" id="cb194"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb194-1"><a href="nhst.html#cb194-1" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(y1, y2)</span>
-<span id="cb194-2"><a href="nhst.html#cb194-2" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(data)</span></code></pre></div>
+<div class="sourceCode" id="cb198"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb198-1"><a href="nhst.html#cb198-1" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(y1, y2)</span>
+<span id="cb198-2"><a href="nhst.html#cb198-2" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(data)</span></code></pre></div>
 <pre><code>##    vars n  mean     sd median trimmed    mad  min max range  skew kurtosis
 ## y1    1 8 130.0 116.00    120   130.0 140.85  -50 300   350 -0.13    -1.39
 ## y2    2 8   7.5 107.94      0     7.5 118.61 -120 190   310  0.29    -1.38
 ##       se
 ## y1 41.01
 ## y2 38.16</code></pre>
-<div class="sourceCode" id="cb196"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb196-1"><a href="nhst.html#cb196-1" tabindex="-1"></a><span class="co"># Boxplot:</span></span>
-<span id="cb196-2"><a href="nhst.html#cb196-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">y =</span> <span class="fu">c</span>(y1, y2), <span class="at">group =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">8</span>), <span class="fu">rep</span>(<span class="dv">2</span>, <span class="dv">8</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb196-3"><a href="nhst.html#cb196-3" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(group), <span class="at">y =</span> y)) <span class="sc">+</span>  <span class="co"># Use factor for discrete x-axis</span></span>
-<span id="cb196-4"><a href="nhst.html#cb196-4" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span>                        <span class="co"># Add boxplot layer</span></span>
-<span id="cb196-5"><a href="nhst.html#cb196-5" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.1</span>)                <span class="co"># Add jitter for individual</span></span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-62-1.png" alt="" width="672" /></p>
-<div class="sourceCode" id="cb197"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb197-1"><a href="nhst.html#cb197-1" tabindex="-1"></a><span class="co"># -&gt; Visually, there seems to be a difference between the two groups.</span></span>
-<span id="cb197-2"><a href="nhst.html#cb197-2" tabindex="-1"></a></span>
-<span id="cb197-3"><a href="nhst.html#cb197-3" tabindex="-1"></a><span class="fu">t.test</span>(y1, y2, <span class="at">conf.level =</span> <span class="fl">0.93</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb200"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb200-1"><a href="nhst.html#cb200-1" tabindex="-1"></a><span class="co"># Boxplot:</span></span>
+<span id="cb200-2"><a href="nhst.html#cb200-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">y =</span> <span class="fu">c</span>(y1, y2), <span class="at">group =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">8</span>), <span class="fu">rep</span>(<span class="dv">2</span>, <span class="dv">8</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb200-3"><a href="nhst.html#cb200-3" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(group), <span class="at">y =</span> y)) <span class="sc">+</span>  <span class="co"># Use factor for discrete x-axis</span></span>
+<span id="cb200-4"><a href="nhst.html#cb200-4" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span>                        <span class="co"># Add boxplot layer</span></span>
+<span id="cb200-5"><a href="nhst.html#cb200-5" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.1</span>)                <span class="co"># Add jitter for individual</span></span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-63-1.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb201"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb201-1"><a href="nhst.html#cb201-1" tabindex="-1"></a><span class="co"># -&gt; Visually, there seems to be a difference between the two groups.</span></span>
+<span id="cb201-2"><a href="nhst.html#cb201-2" tabindex="-1"></a></span>
+<span id="cb201-3"><a href="nhst.html#cb201-3" tabindex="-1"></a><span class="fu">t.test</span>(y1, y2, <span class="at">conf.level =</span> <span class="fl">0.93</span>)</span></code></pre></div>
 <pre><code>## 
 ##  Welch Two Sample t-test
 ## 
@@ -1204,62 +1250,62 @@ the <a href="https://en.wikipedia.org/wiki/Student%27s_t-test#Equal_or_unequal_s
 <p><span class="math display">\[ t = \frac{\bar{X}_1 - \bar{X}_2}{\sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}} \]</span></p>
 <p>would be distributed according to a <span class="math inline">\(t\)</span>-distribution with 13.928 degrees of freedom.</p></li>
 </ul>
-<div class="sourceCode" id="cb199"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb199-1"><a href="nhst.html#cb199-1" tabindex="-1"></a><span class="co"># Load ggplot2</span></span>
-<span id="cb199-2"><a href="nhst.html#cb199-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb199-3"><a href="nhst.html#cb199-3" tabindex="-1"></a></span>
-<span id="cb199-4"><a href="nhst.html#cb199-4" tabindex="-1"></a><span class="co"># Define degrees of freedom</span></span>
-<span id="cb199-5"><a href="nhst.html#cb199-5" tabindex="-1"></a>df_t <span class="ot">&lt;-</span> <span class="fl">13.928</span></span>
-<span id="cb199-6"><a href="nhst.html#cb199-6" tabindex="-1"></a></span>
-<span id="cb199-7"><a href="nhst.html#cb199-7" tabindex="-1"></a><span class="co"># Define the range for x and the observed t-value</span></span>
-<span id="cb199-8"><a href="nhst.html#cb199-8" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="at">length.out =</span> <span class="dv">500</span>)</span>
-<span id="cb199-9"><a href="nhst.html#cb199-9" tabindex="-1"></a>t_obs <span class="ot">&lt;-</span> <span class="fl">2.1867</span></span>
-<span id="cb199-10"><a href="nhst.html#cb199-10" tabindex="-1"></a></span>
-<span id="cb199-11"><a href="nhst.html#cb199-11" tabindex="-1"></a><span class="co"># Create a data frame with x and corresponding density values</span></span>
-<span id="cb199-12"><a href="nhst.html#cb199-12" tabindex="-1"></a>t_dist <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb199-13"><a href="nhst.html#cb199-13" tabindex="-1"></a>  <span class="at">x =</span> x,</span>
-<span id="cb199-14"><a href="nhst.html#cb199-14" tabindex="-1"></a>  <span class="at">density =</span> <span class="fu">dt</span>(x, df_t)</span>
-<span id="cb199-15"><a href="nhst.html#cb199-15" tabindex="-1"></a>)</span>
-<span id="cb199-16"><a href="nhst.html#cb199-16" tabindex="-1"></a></span>
-<span id="cb199-17"><a href="nhst.html#cb199-17" tabindex="-1"></a><span class="co"># Plot the t-distribution with shaded tail areas</span></span>
-<span id="cb199-18"><a href="nhst.html#cb199-18" tabindex="-1"></a><span class="fu">ggplot</span>(t_dist, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> density)) <span class="sc">+</span></span>
-<span id="cb199-19"><a href="nhst.html#cb199-19" tabindex="-1"></a>  <span class="co"># Add the main t-distribution curve</span></span>
-<span id="cb199-20"><a href="nhst.html#cb199-20" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">color =</span> <span class="st">&quot;blue&quot;</span>) <span class="sc">+</span></span>
-<span id="cb199-21"><a href="nhst.html#cb199-21" tabindex="-1"></a>  <span class="co"># Add shaded areas below the curve beyond the observed t-value</span></span>
-<span id="cb199-22"><a href="nhst.html#cb199-22" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(</span>
-<span id="cb199-23"><a href="nhst.html#cb199-23" tabindex="-1"></a>    <span class="at">data =</span> <span class="fu">subset</span>(t_dist, x <span class="sc">&lt;</span> <span class="sc">-</span>t_obs),</span>
-<span id="cb199-24"><a href="nhst.html#cb199-24" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">ymin =</span> <span class="dv">0</span>, <span class="at">ymax =</span> density),</span>
-<span id="cb199-25"><a href="nhst.html#cb199-25" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">&quot;red&quot;</span>,</span>
-<span id="cb199-26"><a href="nhst.html#cb199-26" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.3</span></span>
-<span id="cb199-27"><a href="nhst.html#cb199-27" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb199-28"><a href="nhst.html#cb199-28" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(</span>
-<span id="cb199-29"><a href="nhst.html#cb199-29" tabindex="-1"></a>    <span class="at">data =</span> <span class="fu">subset</span>(t_dist, x <span class="sc">&gt;</span> t_obs),</span>
-<span id="cb199-30"><a href="nhst.html#cb199-30" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">ymin =</span> <span class="dv">0</span>, <span class="at">ymax =</span> density),</span>
-<span id="cb199-31"><a href="nhst.html#cb199-31" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">&quot;red&quot;</span>,</span>
-<span id="cb199-32"><a href="nhst.html#cb199-32" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.3</span></span>
-<span id="cb199-33"><a href="nhst.html#cb199-33" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb199-34"><a href="nhst.html#cb199-34" tabindex="-1"></a>  <span class="co"># Add vertical lines for the observed t-value</span></span>
-<span id="cb199-35"><a href="nhst.html#cb199-35" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="sc">-</span>t_obs, t_obs),</span>
-<span id="cb199-36"><a href="nhst.html#cb199-36" tabindex="-1"></a>             <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span></span>
-<span id="cb199-37"><a href="nhst.html#cb199-37" tabindex="-1"></a>  <span class="co"># Annotate the observed t-value</span></span>
-<span id="cb199-38"><a href="nhst.html#cb199-38" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">&quot;text&quot;</span>, <span class="at">x =</span> <span class="sc">-</span>t_obs, <span class="at">y =</span> <span class="fl">0.05</span>,</span>
-<span id="cb199-39"><a href="nhst.html#cb199-39" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">&quot;-t = &quot;</span>, t_obs), <span class="at">angle =</span> <span class="dv">90</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb199-40"><a href="nhst.html#cb199-40" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">&quot;text&quot;</span>, <span class="at">x =</span> t_obs, <span class="at">y =</span> <span class="fl">0.05</span>,</span>
-<span id="cb199-41"><a href="nhst.html#cb199-41" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">&quot;t = &quot;</span>, t_obs), <span class="at">angle =</span> <span class="dv">90</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb199-42"><a href="nhst.html#cb199-42" tabindex="-1"></a>  <span class="co"># Add labels and style</span></span>
-<span id="cb199-43"><a href="nhst.html#cb199-43" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb199-44"><a href="nhst.html#cb199-44" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;t-Distribution with Shaded Tail Areas Beyond the Observed t (Two-Sided Test)&quot;</span>,</span>
-<span id="cb199-45"><a href="nhst.html#cb199-45" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">&quot;Degrees of Freedom:&quot;</span>, df_t),</span>
-<span id="cb199-46"><a href="nhst.html#cb199-46" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;t&quot;</span>,</span>
-<span id="cb199-47"><a href="nhst.html#cb199-47" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
-<span id="cb199-48"><a href="nhst.html#cb199-48" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb199-49"><a href="nhst.html#cb199-49" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb199-50"><a href="nhst.html#cb199-50" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
-<span id="cb199-51"><a href="nhst.html#cb199-51" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>),  <span class="co"># Center the title</span></span>
-<span id="cb199-52"><a href="nhst.html#cb199-52" tabindex="-1"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>)  <span class="co"># Center the subtitle</span></span>
-<span id="cb199-53"><a href="nhst.html#cb199-53" tabindex="-1"></a>  )</span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-63-1.png" alt="" width="672" /></p>
-<div class="sourceCode" id="cb200"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb200-1"><a href="nhst.html#cb200-1" tabindex="-1"></a><span class="co"># p-value manually:</span></span>
-<span id="cb200-2"><a href="nhst.html#cb200-2" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span><span class="fl">2.1867</span>, df_t) <span class="sc">*</span> <span class="dv">2</span></span></code></pre></div>
+<div class="sourceCode" id="cb203"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb203-1"><a href="nhst.html#cb203-1" tabindex="-1"></a><span class="co"># Load ggplot2</span></span>
+<span id="cb203-2"><a href="nhst.html#cb203-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb203-3"><a href="nhst.html#cb203-3" tabindex="-1"></a></span>
+<span id="cb203-4"><a href="nhst.html#cb203-4" tabindex="-1"></a><span class="co"># Define degrees of freedom</span></span>
+<span id="cb203-5"><a href="nhst.html#cb203-5" tabindex="-1"></a>df_t <span class="ot">&lt;-</span> <span class="fl">13.928</span></span>
+<span id="cb203-6"><a href="nhst.html#cb203-6" tabindex="-1"></a></span>
+<span id="cb203-7"><a href="nhst.html#cb203-7" tabindex="-1"></a><span class="co"># Define the range for x and the observed t-value</span></span>
+<span id="cb203-8"><a href="nhst.html#cb203-8" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="at">length.out =</span> <span class="dv">500</span>)</span>
+<span id="cb203-9"><a href="nhst.html#cb203-9" tabindex="-1"></a>t_obs <span class="ot">&lt;-</span> <span class="fl">2.1867</span></span>
+<span id="cb203-10"><a href="nhst.html#cb203-10" tabindex="-1"></a></span>
+<span id="cb203-11"><a href="nhst.html#cb203-11" tabindex="-1"></a><span class="co"># Create a data frame with x and corresponding density values</span></span>
+<span id="cb203-12"><a href="nhst.html#cb203-12" tabindex="-1"></a>t_dist <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb203-13"><a href="nhst.html#cb203-13" tabindex="-1"></a>  <span class="at">x =</span> x,</span>
+<span id="cb203-14"><a href="nhst.html#cb203-14" tabindex="-1"></a>  <span class="at">density =</span> <span class="fu">dt</span>(x, df_t)</span>
+<span id="cb203-15"><a href="nhst.html#cb203-15" tabindex="-1"></a>)</span>
+<span id="cb203-16"><a href="nhst.html#cb203-16" tabindex="-1"></a></span>
+<span id="cb203-17"><a href="nhst.html#cb203-17" tabindex="-1"></a><span class="co"># Plot the t-distribution with shaded tail areas</span></span>
+<span id="cb203-18"><a href="nhst.html#cb203-18" tabindex="-1"></a><span class="fu">ggplot</span>(t_dist, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> density)) <span class="sc">+</span></span>
+<span id="cb203-19"><a href="nhst.html#cb203-19" tabindex="-1"></a>  <span class="co"># Add the main t-distribution curve</span></span>
+<span id="cb203-20"><a href="nhst.html#cb203-20" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">color =</span> <span class="st">&quot;blue&quot;</span>) <span class="sc">+</span></span>
+<span id="cb203-21"><a href="nhst.html#cb203-21" tabindex="-1"></a>  <span class="co"># Add shaded areas below the curve beyond the observed t-value</span></span>
+<span id="cb203-22"><a href="nhst.html#cb203-22" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(</span>
+<span id="cb203-23"><a href="nhst.html#cb203-23" tabindex="-1"></a>    <span class="at">data =</span> <span class="fu">subset</span>(t_dist, x <span class="sc">&lt;</span> <span class="sc">-</span>t_obs),</span>
+<span id="cb203-24"><a href="nhst.html#cb203-24" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">ymin =</span> <span class="dv">0</span>, <span class="at">ymax =</span> density),</span>
+<span id="cb203-25"><a href="nhst.html#cb203-25" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">&quot;red&quot;</span>,</span>
+<span id="cb203-26"><a href="nhst.html#cb203-26" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.3</span></span>
+<span id="cb203-27"><a href="nhst.html#cb203-27" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb203-28"><a href="nhst.html#cb203-28" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(</span>
+<span id="cb203-29"><a href="nhst.html#cb203-29" tabindex="-1"></a>    <span class="at">data =</span> <span class="fu">subset</span>(t_dist, x <span class="sc">&gt;</span> t_obs),</span>
+<span id="cb203-30"><a href="nhst.html#cb203-30" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">ymin =</span> <span class="dv">0</span>, <span class="at">ymax =</span> density),</span>
+<span id="cb203-31"><a href="nhst.html#cb203-31" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">&quot;red&quot;</span>,</span>
+<span id="cb203-32"><a href="nhst.html#cb203-32" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.3</span></span>
+<span id="cb203-33"><a href="nhst.html#cb203-33" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb203-34"><a href="nhst.html#cb203-34" tabindex="-1"></a>  <span class="co"># Add vertical lines for the observed t-value</span></span>
+<span id="cb203-35"><a href="nhst.html#cb203-35" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="sc">-</span>t_obs, t_obs),</span>
+<span id="cb203-36"><a href="nhst.html#cb203-36" tabindex="-1"></a>             <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span></span>
+<span id="cb203-37"><a href="nhst.html#cb203-37" tabindex="-1"></a>  <span class="co"># Annotate the observed t-value</span></span>
+<span id="cb203-38"><a href="nhst.html#cb203-38" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">&quot;text&quot;</span>, <span class="at">x =</span> <span class="sc">-</span>t_obs, <span class="at">y =</span> <span class="fl">0.05</span>,</span>
+<span id="cb203-39"><a href="nhst.html#cb203-39" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">&quot;-t = &quot;</span>, t_obs), <span class="at">angle =</span> <span class="dv">90</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb203-40"><a href="nhst.html#cb203-40" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">&quot;text&quot;</span>, <span class="at">x =</span> t_obs, <span class="at">y =</span> <span class="fl">0.05</span>,</span>
+<span id="cb203-41"><a href="nhst.html#cb203-41" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">&quot;t = &quot;</span>, t_obs), <span class="at">angle =</span> <span class="dv">90</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb203-42"><a href="nhst.html#cb203-42" tabindex="-1"></a>  <span class="co"># Add labels and style</span></span>
+<span id="cb203-43"><a href="nhst.html#cb203-43" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb203-44"><a href="nhst.html#cb203-44" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;t-Distribution with Shaded Tail Areas Beyond the Observed t (Two-Sided Test)&quot;</span>,</span>
+<span id="cb203-45"><a href="nhst.html#cb203-45" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">&quot;Degrees of Freedom:&quot;</span>, df_t),</span>
+<span id="cb203-46"><a href="nhst.html#cb203-46" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;t&quot;</span>,</span>
+<span id="cb203-47"><a href="nhst.html#cb203-47" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
+<span id="cb203-48"><a href="nhst.html#cb203-48" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb203-49"><a href="nhst.html#cb203-49" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb203-50"><a href="nhst.html#cb203-50" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb203-51"><a href="nhst.html#cb203-51" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>),  <span class="co"># Center the title</span></span>
+<span id="cb203-52"><a href="nhst.html#cb203-52" tabindex="-1"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>)  <span class="co"># Center the subtitle</span></span>
+<span id="cb203-53"><a href="nhst.html#cb203-53" tabindex="-1"></a>  )</span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-64-1.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb204"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb204-1"><a href="nhst.html#cb204-1" tabindex="-1"></a><span class="co"># p-value manually:</span></span>
+<span id="cb204-2"><a href="nhst.html#cb204-2" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span><span class="fl">2.1867</span>, df_t) <span class="sc">*</span> <span class="dv">2</span></span></code></pre></div>
 <pre><code>## [1] 0.04633225</code></pre>
 <p>The plot shows the <span class="math inline">\(t\)</span>-distribution. Marked in red are the areas where the test statistic
 takes the value we observed or “more extreme” values. With “more extreme” we mean values that are
@@ -1284,24 +1330,24 @@ i.e. the true difference between pre- and post weight is on average smaller tha
 - Interval or ratio scale
 - The differences are independent of each other</p>
 <p>Let’s create some data and perform the test:</p>
-<div class="sourceCode" id="cb202"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb202-1"><a href="nhst.html#cb202-1" tabindex="-1"></a><span class="fu">library</span>(pacman)</span>
-<span id="cb202-2"><a href="nhst.html#cb202-2" tabindex="-1"></a><span class="fu">p_load</span>(MASS, tidyverse)</span>
-<span id="cb202-3"><a href="nhst.html#cb202-3" tabindex="-1"></a></span>
-<span id="cb202-4"><a href="nhst.html#cb202-4" tabindex="-1"></a><span class="co"># Create correlated pre post weight-data</span></span>
-<span id="cb202-5"><a href="nhst.html#cb202-5" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">62</span>)  <span class="co"># For reproducibility</span></span>
-<span id="cb202-6"><a href="nhst.html#cb202-6" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">15</span>  <span class="co"># Number of pairs</span></span>
-<span id="cb202-7"><a href="nhst.html#cb202-7" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">73</span>)  <span class="co"># Mean vector for Pre and Post weights</span></span>
-<span id="cb202-8"><a href="nhst.html#cb202-8" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fl">0.7</span>  <span class="co"># Correlation</span></span>
-<span id="cb202-9"><a href="nhst.html#cb202-9" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">10</span>  <span class="co"># Standard deviation for both variables</span></span>
-<span id="cb202-10"><a href="nhst.html#cb202-10" tabindex="-1"></a></span>
-<span id="cb202-11"><a href="nhst.html#cb202-11" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(sigma<span class="sc">^</span><span class="dv">2</span>, rho <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span>, rho <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span>, sigma<span class="sc">^</span><span class="dv">2</span>), <span class="at">nrow =</span> <span class="dv">2</span>)</span>
-<span id="cb202-12"><a href="nhst.html#cb202-12" tabindex="-1"></a>weights <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n, <span class="at">mu =</span> mu, <span class="at">Sigma =</span> Sigma)</span>
-<span id="cb202-13"><a href="nhst.html#cb202-13" tabindex="-1"></a></span>
-<span id="cb202-14"><a href="nhst.html#cb202-14" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb202-15"><a href="nhst.html#cb202-15" tabindex="-1"></a>  <span class="at">Pre_Weight =</span> <span class="fu">round</span>(weights[, <span class="dv">1</span>], <span class="dv">2</span>),</span>
-<span id="cb202-16"><a href="nhst.html#cb202-16" tabindex="-1"></a>  <span class="at">Post_Weight =</span> <span class="fu">round</span>(weights[, <span class="dv">2</span>], <span class="dv">2</span>)</span>
-<span id="cb202-17"><a href="nhst.html#cb202-17" tabindex="-1"></a>)</span>
-<span id="cb202-18"><a href="nhst.html#cb202-18" tabindex="-1"></a>df</span></code></pre></div>
+<div class="sourceCode" id="cb206"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb206-1"><a href="nhst.html#cb206-1" tabindex="-1"></a><span class="fu">library</span>(pacman)</span>
+<span id="cb206-2"><a href="nhst.html#cb206-2" tabindex="-1"></a><span class="fu">p_load</span>(MASS, tidyverse)</span>
+<span id="cb206-3"><a href="nhst.html#cb206-3" tabindex="-1"></a></span>
+<span id="cb206-4"><a href="nhst.html#cb206-4" tabindex="-1"></a><span class="co"># Create correlated pre post weight-data</span></span>
+<span id="cb206-5"><a href="nhst.html#cb206-5" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">62</span>)  <span class="co"># For reproducibility</span></span>
+<span id="cb206-6"><a href="nhst.html#cb206-6" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">15</span>  <span class="co"># Number of pairs</span></span>
+<span id="cb206-7"><a href="nhst.html#cb206-7" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">73</span>)  <span class="co"># Mean vector for Pre and Post weights</span></span>
+<span id="cb206-8"><a href="nhst.html#cb206-8" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fl">0.7</span>  <span class="co"># Correlation</span></span>
+<span id="cb206-9"><a href="nhst.html#cb206-9" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">10</span>  <span class="co"># Standard deviation for both variables</span></span>
+<span id="cb206-10"><a href="nhst.html#cb206-10" tabindex="-1"></a></span>
+<span id="cb206-11"><a href="nhst.html#cb206-11" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(sigma<span class="sc">^</span><span class="dv">2</span>, rho <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span>, rho <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span>, sigma<span class="sc">^</span><span class="dv">2</span>), <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb206-12"><a href="nhst.html#cb206-12" tabindex="-1"></a>weights <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n, <span class="at">mu =</span> mu, <span class="at">Sigma =</span> Sigma)</span>
+<span id="cb206-13"><a href="nhst.html#cb206-13" tabindex="-1"></a></span>
+<span id="cb206-14"><a href="nhst.html#cb206-14" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb206-15"><a href="nhst.html#cb206-15" tabindex="-1"></a>  <span class="at">Pre_Weight =</span> <span class="fu">round</span>(weights[, <span class="dv">1</span>], <span class="dv">2</span>),</span>
+<span id="cb206-16"><a href="nhst.html#cb206-16" tabindex="-1"></a>  <span class="at">Post_Weight =</span> <span class="fu">round</span>(weights[, <span class="dv">2</span>], <span class="dv">2</span>)</span>
+<span id="cb206-17"><a href="nhst.html#cb206-17" tabindex="-1"></a>)</span>
+<span id="cb206-18"><a href="nhst.html#cb206-18" tabindex="-1"></a>df</span></code></pre></div>
 <pre><code>##    Pre_Weight Post_Weight
 ## 1       87.56       80.21
 ## 2       78.36       79.88
@@ -1318,18 +1364,18 @@ i.e. the true difference between pre- and post weight is on average smaller tha
 ## 13      80.32       78.59
 ## 14      64.67       59.79
 ## 15      78.41       56.64</code></pre>
-<div class="sourceCode" id="cb204"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb204-1"><a href="nhst.html#cb204-1" tabindex="-1"></a><span class="fu">cor</span>(df<span class="sc">$</span>Pre_Weight, df<span class="sc">$</span>Post_Weight)</span></code></pre></div>
+<div class="sourceCode" id="cb208"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb208-1"><a href="nhst.html#cb208-1" tabindex="-1"></a><span class="fu">cor</span>(df<span class="sc">$</span>Pre_Weight, df<span class="sc">$</span>Post_Weight)</span></code></pre></div>
 <pre><code>## [1] 0.7023552</code></pre>
-<div class="sourceCode" id="cb206"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb206-1"><a href="nhst.html#cb206-1" tabindex="-1"></a>df <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">pre_post_diff =</span> Pre_Weight <span class="sc">-</span> Post_Weight) <span class="sc">%&gt;%</span></span>
-<span id="cb206-2"><a href="nhst.html#cb206-2" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Pre_Weight, <span class="at">y =</span> Post_Weight)) <span class="sc">+</span></span>
-<span id="cb206-3"><a href="nhst.html#cb206-3" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb206-4"><a href="nhst.html#cb206-4" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Pre-Post Weights with the same person&quot;</span>,</span>
-<span id="cb206-5"><a href="nhst.html#cb206-5" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Pre-Weight [kg]&quot;</span>,</span>
-<span id="cb206-6"><a href="nhst.html#cb206-6" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">&quot;Post-Weight [kg]&quot;</span>) <span class="sc">+</span></span>
-<span id="cb206-7"><a href="nhst.html#cb206-7" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>))</span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-64-1.png" alt="" width="672" /></p>
-<div class="sourceCode" id="cb207"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb207-1"><a href="nhst.html#cb207-1" tabindex="-1"></a><span class="fu">t.test</span>(df<span class="sc">$</span>Pre_Weight, df<span class="sc">$</span>Post_Weight, <span class="at">paired =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb207-2"><a href="nhst.html#cb207-2" tabindex="-1"></a>       <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>, <span class="at">mu =</span> <span class="dv">5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb210"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb210-1"><a href="nhst.html#cb210-1" tabindex="-1"></a>df <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">pre_post_diff =</span> Pre_Weight <span class="sc">-</span> Post_Weight) <span class="sc">%&gt;%</span></span>
+<span id="cb210-2"><a href="nhst.html#cb210-2" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Pre_Weight, <span class="at">y =</span> Post_Weight)) <span class="sc">+</span></span>
+<span id="cb210-3"><a href="nhst.html#cb210-3" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb210-4"><a href="nhst.html#cb210-4" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Pre-Post Weights with the same person&quot;</span>,</span>
+<span id="cb210-5"><a href="nhst.html#cb210-5" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Pre-Weight [kg]&quot;</span>,</span>
+<span id="cb210-6"><a href="nhst.html#cb210-6" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">&quot;Post-Weight [kg]&quot;</span>) <span class="sc">+</span></span>
+<span id="cb210-7"><a href="nhst.html#cb210-7" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>))</span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-65-1.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb211"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb211-1"><a href="nhst.html#cb211-1" tabindex="-1"></a><span class="fu">t.test</span>(df<span class="sc">$</span>Pre_Weight, df<span class="sc">$</span>Post_Weight, <span class="at">paired =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb211-2"><a href="nhst.html#cb211-2" tabindex="-1"></a>       <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>, <span class="at">mu =</span> <span class="dv">5</span>)</span></code></pre></div>
 <pre><code>## 
 ##  Paired t-test
 ## 
@@ -1342,13 +1388,13 @@ i.e. the true difference between pre- and post weight is on average smaller tha
 ## mean difference 
 ##        6.509333</code></pre>
 <p><strong>Let’s verify the test statistic and <span class="math inline">\(p\)</span>-value by “hand”:</strong></p>
-<div class="sourceCode" id="cb209"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb209-1"><a href="nhst.html#cb209-1" tabindex="-1"></a>mean_diff <span class="ot">&lt;-</span> <span class="fu">mean</span>(df<span class="sc">$</span>Pre_Weight <span class="sc">-</span> df<span class="sc">$</span>Post_Weight)</span>
-<span id="cb209-2"><a href="nhst.html#cb209-2" tabindex="-1"></a>sd_diff <span class="ot">&lt;-</span> <span class="fu">sd</span>(df<span class="sc">$</span>Pre_Weight <span class="sc">-</span> df<span class="sc">$</span>Post_Weight)</span>
-<span id="cb209-3"><a href="nhst.html#cb209-3" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(df)</span>
-<span id="cb209-4"><a href="nhst.html#cb209-4" tabindex="-1"></a>t_stat <span class="ot">&lt;-</span> (mean_diff <span class="sc">-</span> <span class="dv">5</span>) <span class="sc">/</span> (sd_diff <span class="sc">/</span> <span class="fu">sqrt</span>(n))</span>
-<span id="cb209-5"><a href="nhst.html#cb209-5" tabindex="-1"></a>t_stat</span></code></pre></div>
+<div class="sourceCode" id="cb213"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb213-1"><a href="nhst.html#cb213-1" tabindex="-1"></a>mean_diff <span class="ot">&lt;-</span> <span class="fu">mean</span>(df<span class="sc">$</span>Pre_Weight <span class="sc">-</span> df<span class="sc">$</span>Post_Weight)</span>
+<span id="cb213-2"><a href="nhst.html#cb213-2" tabindex="-1"></a>sd_diff <span class="ot">&lt;-</span> <span class="fu">sd</span>(df<span class="sc">$</span>Pre_Weight <span class="sc">-</span> df<span class="sc">$</span>Post_Weight)</span>
+<span id="cb213-3"><a href="nhst.html#cb213-3" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(df)</span>
+<span id="cb213-4"><a href="nhst.html#cb213-4" tabindex="-1"></a>t_stat <span class="ot">&lt;-</span> (mean_diff <span class="sc">-</span> <span class="dv">5</span>) <span class="sc">/</span> (sd_diff <span class="sc">/</span> <span class="fu">sqrt</span>(n))</span>
+<span id="cb213-5"><a href="nhst.html#cb213-5" tabindex="-1"></a>t_stat</span></code></pre></div>
 <pre><code>## [1] 0.6926101</code></pre>
-<div class="sourceCode" id="cb211"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb211-1"><a href="nhst.html#cb211-1" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span>t_stat, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb215"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb215-1"><a href="nhst.html#cb215-1" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span>t_stat, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>)</span></code></pre></div>
 <pre><code>## [1] 0.2499412</code></pre>
 <p>Conclusion: The observed mean difference in weights is explainable by chance alone (<span class="math inline">\(p\)</span>-value rather high).
 We continue to believe in <span class="math inline">\(H_0\)</span>.</p>
@@ -1375,14 +1421,14 @@ Maybe, let’s take the part about the Shapiro-Wilk test not too seriously.</p>
 If we really want to take the result of such a test seriously, we need to check the assumptions of the test.
 <a href="https://core.ac.uk/download/pdf/234680353.pdf">This</a> might be an interesting read.</p>
 <p>The correlation plot from the <a href="https://www.sthda.com/english/wiki/correlation-test-between-two-variables-in-r">article</a> looks like this:</p>
-<div class="sourceCode" id="cb213"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb213-1"><a href="nhst.html#cb213-1" tabindex="-1"></a><span class="fu">library</span>(ggpubr)</span>
-<span id="cb213-2"><a href="nhst.html#cb213-2" tabindex="-1"></a>mtcars <span class="sc">%&gt;%</span></span>
-<span id="cb213-3"><a href="nhst.html#cb213-3" tabindex="-1"></a>  <span class="fu">ggscatter</span>(<span class="at">x =</span> <span class="st">&quot;mpg&quot;</span>, <span class="at">y =</span> <span class="st">&quot;wt&quot;</span>,</span>
-<span id="cb213-4"><a href="nhst.html#cb213-4" tabindex="-1"></a>            <span class="at">add =</span> <span class="st">&quot;reg.line&quot;</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb213-5"><a href="nhst.html#cb213-5" tabindex="-1"></a>            <span class="at">cor.coef =</span> <span class="cn">TRUE</span>, <span class="at">cor.method =</span> <span class="st">&quot;pearson&quot;</span>,</span>
-<span id="cb213-6"><a href="nhst.html#cb213-6" tabindex="-1"></a>            <span class="at">xlab =</span> <span class="st">&quot;Miles/(US) gallon&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Weight (1000 lbs)&quot;</span>)</span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-66-1.png" alt="" width="672" /></p>
-<div class="sourceCode" id="cb214"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb214-1"><a href="nhst.html#cb214-1" tabindex="-1"></a><span class="fu">cor.test</span>(mtcars<span class="sc">$</span>mpg, mtcars<span class="sc">$</span>wt, <span class="at">conf.level =</span> <span class="fl">0.96</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb217"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb217-1"><a href="nhst.html#cb217-1" tabindex="-1"></a><span class="fu">library</span>(ggpubr)</span>
+<span id="cb217-2"><a href="nhst.html#cb217-2" tabindex="-1"></a>mtcars <span class="sc">%&gt;%</span></span>
+<span id="cb217-3"><a href="nhst.html#cb217-3" tabindex="-1"></a>  <span class="fu">ggscatter</span>(<span class="at">x =</span> <span class="st">&quot;mpg&quot;</span>, <span class="at">y =</span> <span class="st">&quot;wt&quot;</span>,</span>
+<span id="cb217-4"><a href="nhst.html#cb217-4" tabindex="-1"></a>            <span class="at">add =</span> <span class="st">&quot;reg.line&quot;</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb217-5"><a href="nhst.html#cb217-5" tabindex="-1"></a>            <span class="at">cor.coef =</span> <span class="cn">TRUE</span>, <span class="at">cor.method =</span> <span class="st">&quot;pearson&quot;</span>,</span>
+<span id="cb217-6"><a href="nhst.html#cb217-6" tabindex="-1"></a>            <span class="at">xlab =</span> <span class="st">&quot;Miles/(US) gallon&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Weight (1000 lbs)&quot;</span>)</span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-67-1.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb218"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb218-1"><a href="nhst.html#cb218-1" tabindex="-1"></a><span class="fu">cor.test</span>(mtcars<span class="sc">$</span>mpg, mtcars<span class="sc">$</span>wt, <span class="at">conf.level =</span> <span class="fl">0.96</span>)</span></code></pre></div>
 <pre><code>## 
 ##  Pearson&#39;s product-moment correlation
 ## 
@@ -1412,13 +1458,13 @@ of the studentized Pearson’s correlation coefficient follows a <span class="ma
 Specifically, if the underlying variables have a bivariate normal distribution, the variable</p>
 <p><span class="math display">\[t = \frac{r \sqrt{n-2}}{\sqrt{1-r^2}}\]</span></p>
 <p>has a student’s <span class="math inline">\(t\)</span>-distribution in the null case (zero correlation).</p>
-<div class="sourceCode" id="cb216"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb216-1"><a href="nhst.html#cb216-1" tabindex="-1"></a>(r <span class="ot">&lt;-</span> <span class="fu">cor</span>(mtcars<span class="sc">$</span>mpg, mtcars<span class="sc">$</span>wt))</span></code></pre></div>
+<div class="sourceCode" id="cb220"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb220-1"><a href="nhst.html#cb220-1" tabindex="-1"></a>(r <span class="ot">&lt;-</span> <span class="fu">cor</span>(mtcars<span class="sc">$</span>mpg, mtcars<span class="sc">$</span>wt))</span></code></pre></div>
 <pre><code>## [1] -0.8676594</code></pre>
-<div class="sourceCode" id="cb218"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb218-1"><a href="nhst.html#cb218-1" tabindex="-1"></a>(n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(mtcars))</span></code></pre></div>
+<div class="sourceCode" id="cb222"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb222-1"><a href="nhst.html#cb222-1" tabindex="-1"></a>(n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(mtcars))</span></code></pre></div>
 <pre><code>## [1] 32</code></pre>
-<div class="sourceCode" id="cb220"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb220-1"><a href="nhst.html#cb220-1" tabindex="-1"></a>(t <span class="ot">&lt;-</span> r <span class="sc">*</span> <span class="fu">sqrt</span>(n <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> r<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb224"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb224-1"><a href="nhst.html#cb224-1" tabindex="-1"></a>(t <span class="ot">&lt;-</span> r <span class="sc">*</span> <span class="fu">sqrt</span>(n <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> r<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div>
 <pre><code>## [1] -9.559044</code></pre>
-<div class="sourceCode" id="cb222"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb222-1"><a href="nhst.html#cb222-1" tabindex="-1"></a>(p <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(t), <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb226"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb226-1"><a href="nhst.html#cb226-1" tabindex="-1"></a>(p <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(t), <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">2</span>))</span></code></pre></div>
 <pre><code>## [1] 1.293959e-10</code></pre>
 <p>This matches the output of the <code>cor.test</code> function in R.</p>
 <p>Study this <a href="https://github.com/jdegenfellner/ZHAW_Teaching/blob/main/Variability_of_Correlation_under_H_0.R">file</a>
@@ -1437,15 +1483,15 @@ These are the steps:</p>
 </ul>
 <p>There is a simple elegance to this method. It is very general and can be applied to many different problems.</p>
 <p>Let’s apply it to finding a confidence interval for the correlation coefficient between <code>mpg</code> and <code>wt</code> in the <code>mtcars</code> dataset.</p>
-<div class="sourceCode" id="cb224"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb224-1"><a href="nhst.html#cb224-1" tabindex="-1"></a><span class="co"># Bootstrap confidence interval for the correlation coefficient</span></span>
-<span id="cb224-2"><a href="nhst.html#cb224-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb224-3"><a href="nhst.html#cb224-3" tabindex="-1"></a>cors <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, {</span>
-<span id="cb224-4"><a href="nhst.html#cb224-4" tabindex="-1"></a>  idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb224-5"><a href="nhst.html#cb224-5" tabindex="-1"></a>  <span class="fu">cor</span>(mtcars<span class="sc">$</span>mpg[idx], mtcars<span class="sc">$</span>wt[idx])</span>
-<span id="cb224-6"><a href="nhst.html#cb224-6" tabindex="-1"></a>})</span>
-<span id="cb224-7"><a href="nhst.html#cb224-7" tabindex="-1"></a><span class="fu">hist</span>(cors)</span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-68-1.png" alt="" width="672" /></p>
-<div class="sourceCode" id="cb225"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb225-1"><a href="nhst.html#cb225-1" tabindex="-1"></a><span class="fu">quantile</span>(cors, <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.5</span>, <span class="fl">0.98</span>)) <span class="co"># 96% confidence interval</span></span></code></pre></div>
+<div class="sourceCode" id="cb228"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb228-1"><a href="nhst.html#cb228-1" tabindex="-1"></a><span class="co"># Bootstrap confidence interval for the correlation coefficient</span></span>
+<span id="cb228-2"><a href="nhst.html#cb228-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb228-3"><a href="nhst.html#cb228-3" tabindex="-1"></a>cors <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, {</span>
+<span id="cb228-4"><a href="nhst.html#cb228-4" tabindex="-1"></a>  idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb228-5"><a href="nhst.html#cb228-5" tabindex="-1"></a>  <span class="fu">cor</span>(mtcars<span class="sc">$</span>mpg[idx], mtcars<span class="sc">$</span>wt[idx])</span>
+<span id="cb228-6"><a href="nhst.html#cb228-6" tabindex="-1"></a>})</span>
+<span id="cb228-7"><a href="nhst.html#cb228-7" tabindex="-1"></a><span class="fu">hist</span>(cors)</span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-69-1.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb229"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb229-1"><a href="nhst.html#cb229-1" tabindex="-1"></a><span class="fu">quantile</span>(cors, <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.5</span>, <span class="fl">0.98</span>)) <span class="co"># 96% confidence interval</span></span></code></pre></div>
 <pre><code>##         2%        50%        98% 
 ## -0.9260149 -0.8745279 -0.7821605</code></pre>
 <p>We used the variability <strong>contained in the data</strong> to estimate the variability of
@@ -1459,7 +1505,7 @@ very unlikely. The 96% bootstrap confidence interval is <span class="math inline
 the <code>BayesFactor</code> package. In analogy to the classical test, we can “test” the null hypothesis
 by assuming a prior distribution for the correlation coefficient symmetric around the
 value 0 (see prior plot below).</p>
-<div class="sourceCode" id="cb227"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb227-1"><a href="nhst.html#cb227-1" tabindex="-1"></a><span class="fu">library</span>(BayesFactor)</span></code></pre></div>
+<div class="sourceCode" id="cb231"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb231-1"><a href="nhst.html#cb231-1" tabindex="-1"></a><span class="fu">library</span>(BayesFactor)</span></code></pre></div>
 <pre><code>## Loading required package: coda</code></pre>
 <pre><code>## Loading required package: Matrix</code></pre>
 <pre><code>## 
@@ -1477,79 +1523,79 @@ value 0 (see prior plot below).</p>
 <pre><code>## The following object is masked _by_ &#39;.GlobalEnv&#39;:
 ## 
 ##     posterior</code></pre>
-<div class="sourceCode" id="cb235"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb235-1"><a href="nhst.html#cb235-1" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb235-2"><a href="nhst.html#cb235-2" tabindex="-1"></a></span>
-<span id="cb235-3"><a href="nhst.html#cb235-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">444</span>)</span>
-<span id="cb235-4"><a href="nhst.html#cb235-4" tabindex="-1"></a></span>
-<span id="cb235-5"><a href="nhst.html#cb235-5" tabindex="-1"></a><span class="co"># Define a function for the shifted, scaled Beta prior</span></span>
-<span id="cb235-6"><a href="nhst.html#cb235-6" tabindex="-1"></a>shifted_beta_prior <span class="ot">&lt;-</span> <span class="cf">function</span>(rho, rscale) {</span>
-<span id="cb235-7"><a href="nhst.html#cb235-7" tabindex="-1"></a>  <span class="co"># Transform Beta to [-1, 1]</span></span>
-<span id="cb235-8"><a href="nhst.html#cb235-8" tabindex="-1"></a>  <span class="cf">if</span> (rho <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">1</span> <span class="sc">&amp;&amp;</span> rho <span class="sc">&lt;=</span> <span class="dv">1</span>) {</span>
-<span id="cb235-9"><a href="nhst.html#cb235-9" tabindex="-1"></a>    <span class="co"># (rho + 1) / 2 transforms [-1, 1] to [0, 1]</span></span>
-<span id="cb235-10"><a href="nhst.html#cb235-10" tabindex="-1"></a>    beta_density <span class="ot">&lt;-</span> <span class="fu">dbeta</span>((rho <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>, <span class="dv">1</span> <span class="sc">/</span> rscale, <span class="dv">1</span> <span class="sc">/</span> rscale) <span class="sc">/</span> <span class="dv">2</span></span>
-<span id="cb235-11"><a href="nhst.html#cb235-11" tabindex="-1"></a>    <span class="fu">return</span>(beta_density)</span>
-<span id="cb235-12"><a href="nhst.html#cb235-12" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb235-13"><a href="nhst.html#cb235-13" tabindex="-1"></a>    <span class="fu">return</span>(<span class="dv">0</span>)</span>
-<span id="cb235-14"><a href="nhst.html#cb235-14" tabindex="-1"></a>  }</span>
-<span id="cb235-15"><a href="nhst.html#cb235-15" tabindex="-1"></a>}</span>
-<span id="cb235-16"><a href="nhst.html#cb235-16" tabindex="-1"></a></span>
-<span id="cb235-17"><a href="nhst.html#cb235-17" tabindex="-1"></a><span class="co"># Define rho values and rscale</span></span>
-<span id="cb235-18"><a href="nhst.html#cb235-18" tabindex="-1"></a>rho_values <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
-<span id="cb235-19"><a href="nhst.html#cb235-19" tabindex="-1"></a>rscale <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">3</span>  <span class="co"># Medium scale</span></span>
-<span id="cb235-20"><a href="nhst.html#cb235-20" tabindex="-1"></a></span>
-<span id="cb235-21"><a href="nhst.html#cb235-21" tabindex="-1"></a><span class="co"># Compute prior values</span></span>
-<span id="cb235-22"><a href="nhst.html#cb235-22" tabindex="-1"></a>prior_values <span class="ot">&lt;-</span> <span class="fu">sapply</span>(rho_values, shifted_beta_prior, <span class="at">rscale =</span> rscale)</span>
-<span id="cb235-23"><a href="nhst.html#cb235-23" tabindex="-1"></a></span>
-<span id="cb235-24"><a href="nhst.html#cb235-24" tabindex="-1"></a><span class="co"># Plot the prior</span></span>
-<span id="cb235-25"><a href="nhst.html#cb235-25" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">rho =</span> rho_values, <span class="at">density =</span> prior_values) <span class="sc">%&gt;%</span></span>
-<span id="cb235-26"><a href="nhst.html#cb235-26" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rho, <span class="at">y =</span> density)) <span class="sc">+</span></span>
-<span id="cb235-27"><a href="nhst.html#cb235-27" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb235-28"><a href="nhst.html#cb235-28" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb235-29"><a href="nhst.html#cb235-29" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Shifted Scaled Beta Prior Distribution for Correlation&quot;</span>,</span>
-<span id="cb235-30"><a href="nhst.html#cb235-30" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">&quot;Correlation (&quot;</span>, rho, <span class="st">&quot;)&quot;</span>)),</span>
-<span id="cb235-31"><a href="nhst.html#cb235-31" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
-<span id="cb235-32"><a href="nhst.html#cb235-32" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb235-33"><a href="nhst.html#cb235-33" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb235-34"><a href="nhst.html#cb235-34" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
-<span id="cb235-35"><a href="nhst.html#cb235-35" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">16</span>),</span>
-<span id="cb235-36"><a href="nhst.html#cb235-36" tabindex="-1"></a>    <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>)</span>
-<span id="cb235-37"><a href="nhst.html#cb235-37" tabindex="-1"></a>  )</span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-69-1.png" alt="" width="672" /></p>
-<div class="sourceCode" id="cb236"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb236-1"><a href="nhst.html#cb236-1" tabindex="-1"></a><span class="co"># Compute the posterior samples using correlationBF()</span></span>
-<span id="cb236-2"><a href="nhst.html#cb236-2" tabindex="-1"></a>posterior_samples <span class="ot">&lt;-</span> <span class="fu">correlationBF</span>(</span>
-<span id="cb236-3"><a href="nhst.html#cb236-3" tabindex="-1"></a>  <span class="co"># Bayes factors or posterior samples for correlations.</span></span>
-<span id="cb236-4"><a href="nhst.html#cb236-4" tabindex="-1"></a>  <span class="at">y =</span> mtcars<span class="sc">$</span>mpg,</span>
-<span id="cb236-5"><a href="nhst.html#cb236-5" tabindex="-1"></a>  <span class="at">x =</span> mtcars<span class="sc">$</span>wt,</span>
-<span id="cb236-6"><a href="nhst.html#cb236-6" tabindex="-1"></a>  <span class="co"># Use &quot;medium&quot; scale (1/3); prior scale. Preset values can be given as strings</span></span>
-<span id="cb236-7"><a href="nhst.html#cb236-7" tabindex="-1"></a>  <span class="at">rscale =</span> <span class="st">&quot;medium&quot;</span>,</span>
-<span id="cb236-8"><a href="nhst.html#cb236-8" tabindex="-1"></a>  <span class="at">posterior =</span> <span class="cn">TRUE</span>,     <span class="co"># Get posterior samples</span></span>
-<span id="cb236-9"><a href="nhst.html#cb236-9" tabindex="-1"></a>  <span class="at">iterations =</span> <span class="dv">10000</span>    <span class="co"># Number of MCMC iterations</span></span>
-<span id="cb236-10"><a href="nhst.html#cb236-10" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb239"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb239-1"><a href="nhst.html#cb239-1" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb239-2"><a href="nhst.html#cb239-2" tabindex="-1"></a></span>
+<span id="cb239-3"><a href="nhst.html#cb239-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">444</span>)</span>
+<span id="cb239-4"><a href="nhst.html#cb239-4" tabindex="-1"></a></span>
+<span id="cb239-5"><a href="nhst.html#cb239-5" tabindex="-1"></a><span class="co"># Define a function for the shifted, scaled Beta prior</span></span>
+<span id="cb239-6"><a href="nhst.html#cb239-6" tabindex="-1"></a>shifted_beta_prior <span class="ot">&lt;-</span> <span class="cf">function</span>(rho, rscale) {</span>
+<span id="cb239-7"><a href="nhst.html#cb239-7" tabindex="-1"></a>  <span class="co"># Transform Beta to [-1, 1]</span></span>
+<span id="cb239-8"><a href="nhst.html#cb239-8" tabindex="-1"></a>  <span class="cf">if</span> (rho <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">1</span> <span class="sc">&amp;&amp;</span> rho <span class="sc">&lt;=</span> <span class="dv">1</span>) {</span>
+<span id="cb239-9"><a href="nhst.html#cb239-9" tabindex="-1"></a>    <span class="co"># (rho + 1) / 2 transforms [-1, 1] to [0, 1]</span></span>
+<span id="cb239-10"><a href="nhst.html#cb239-10" tabindex="-1"></a>    beta_density <span class="ot">&lt;-</span> <span class="fu">dbeta</span>((rho <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>, <span class="dv">1</span> <span class="sc">/</span> rscale, <span class="dv">1</span> <span class="sc">/</span> rscale) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb239-11"><a href="nhst.html#cb239-11" tabindex="-1"></a>    <span class="fu">return</span>(beta_density)</span>
+<span id="cb239-12"><a href="nhst.html#cb239-12" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb239-13"><a href="nhst.html#cb239-13" tabindex="-1"></a>    <span class="fu">return</span>(<span class="dv">0</span>)</span>
+<span id="cb239-14"><a href="nhst.html#cb239-14" tabindex="-1"></a>  }</span>
+<span id="cb239-15"><a href="nhst.html#cb239-15" tabindex="-1"></a>}</span>
+<span id="cb239-16"><a href="nhst.html#cb239-16" tabindex="-1"></a></span>
+<span id="cb239-17"><a href="nhst.html#cb239-17" tabindex="-1"></a><span class="co"># Define rho values and rscale</span></span>
+<span id="cb239-18"><a href="nhst.html#cb239-18" tabindex="-1"></a>rho_values <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb239-19"><a href="nhst.html#cb239-19" tabindex="-1"></a>rscale <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">3</span>  <span class="co"># Medium scale</span></span>
+<span id="cb239-20"><a href="nhst.html#cb239-20" tabindex="-1"></a></span>
+<span id="cb239-21"><a href="nhst.html#cb239-21" tabindex="-1"></a><span class="co"># Compute prior values</span></span>
+<span id="cb239-22"><a href="nhst.html#cb239-22" tabindex="-1"></a>prior_values <span class="ot">&lt;-</span> <span class="fu">sapply</span>(rho_values, shifted_beta_prior, <span class="at">rscale =</span> rscale)</span>
+<span id="cb239-23"><a href="nhst.html#cb239-23" tabindex="-1"></a></span>
+<span id="cb239-24"><a href="nhst.html#cb239-24" tabindex="-1"></a><span class="co"># Plot the prior</span></span>
+<span id="cb239-25"><a href="nhst.html#cb239-25" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">rho =</span> rho_values, <span class="at">density =</span> prior_values) <span class="sc">%&gt;%</span></span>
+<span id="cb239-26"><a href="nhst.html#cb239-26" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rho, <span class="at">y =</span> density)) <span class="sc">+</span></span>
+<span id="cb239-27"><a href="nhst.html#cb239-27" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb239-28"><a href="nhst.html#cb239-28" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb239-29"><a href="nhst.html#cb239-29" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Shifted Scaled Beta Prior Distribution for Correlation&quot;</span>,</span>
+<span id="cb239-30"><a href="nhst.html#cb239-30" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">&quot;Correlation (&quot;</span>, rho, <span class="st">&quot;)&quot;</span>)),</span>
+<span id="cb239-31"><a href="nhst.html#cb239-31" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
+<span id="cb239-32"><a href="nhst.html#cb239-32" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb239-33"><a href="nhst.html#cb239-33" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb239-34"><a href="nhst.html#cb239-34" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb239-35"><a href="nhst.html#cb239-35" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">16</span>),</span>
+<span id="cb239-36"><a href="nhst.html#cb239-36" tabindex="-1"></a>    <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>)</span>
+<span id="cb239-37"><a href="nhst.html#cb239-37" tabindex="-1"></a>  )</span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-70-1.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb240"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb240-1"><a href="nhst.html#cb240-1" tabindex="-1"></a><span class="co"># Compute the posterior samples using correlationBF()</span></span>
+<span id="cb240-2"><a href="nhst.html#cb240-2" tabindex="-1"></a>posterior_samples <span class="ot">&lt;-</span> <span class="fu">correlationBF</span>(</span>
+<span id="cb240-3"><a href="nhst.html#cb240-3" tabindex="-1"></a>  <span class="co"># Bayes factors or posterior samples for correlations.</span></span>
+<span id="cb240-4"><a href="nhst.html#cb240-4" tabindex="-1"></a>  <span class="at">y =</span> mtcars<span class="sc">$</span>mpg,</span>
+<span id="cb240-5"><a href="nhst.html#cb240-5" tabindex="-1"></a>  <span class="at">x =</span> mtcars<span class="sc">$</span>wt,</span>
+<span id="cb240-6"><a href="nhst.html#cb240-6" tabindex="-1"></a>  <span class="co"># Use &quot;medium&quot; scale (1/3); prior scale. Preset values can be given as strings</span></span>
+<span id="cb240-7"><a href="nhst.html#cb240-7" tabindex="-1"></a>  <span class="at">rscale =</span> <span class="st">&quot;medium&quot;</span>,</span>
+<span id="cb240-8"><a href="nhst.html#cb240-8" tabindex="-1"></a>  <span class="at">posterior =</span> <span class="cn">TRUE</span>,     <span class="co"># Get posterior samples</span></span>
+<span id="cb240-9"><a href="nhst.html#cb240-9" tabindex="-1"></a>  <span class="at">iterations =</span> <span class="dv">10000</span>    <span class="co"># Number of MCMC iterations</span></span>
+<span id="cb240-10"><a href="nhst.html#cb240-10" tabindex="-1"></a>)</span></code></pre></div>
 <pre><code>## Independent-candidate M-H acceptance rate: 49%</code></pre>
-<div class="sourceCode" id="cb238"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb238-1"><a href="nhst.html#cb238-1" tabindex="-1"></a><span class="co"># Independent-candidate M-H = Independent-candidate Metropolis-Hastings algorithm</span></span>
-<span id="cb238-2"><a href="nhst.html#cb238-2" tabindex="-1"></a></span>
-<span id="cb238-3"><a href="nhst.html#cb238-3" tabindex="-1"></a>posterior_samples <span class="sc">%&gt;%</span></span>
-<span id="cb238-4"><a href="nhst.html#cb238-4" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rho)) <span class="sc">+</span></span>
-<span id="cb238-5"><a href="nhst.html#cb238-5" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
-<span id="cb238-6"><a href="nhst.html#cb238-6" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="st">&quot;lightblue&quot;</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span></span>
-<span id="cb238-7"><a href="nhst.html#cb238-7" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">color =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb238-8"><a href="nhst.html#cb238-8" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb238-9"><a href="nhst.html#cb238-9" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">&quot;Posterior Distribution of Correlation (&quot;</span>, rho, <span class="st">&quot;)&quot;</span>)),</span>
-<span id="cb238-10"><a href="nhst.html#cb238-10" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">&quot;Correlation (&quot;</span>, rho, <span class="st">&quot;)&quot;</span>)),</span>
-<span id="cb238-11"><a href="nhst.html#cb238-11" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
-<span id="cb238-12"><a href="nhst.html#cb238-12" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb238-13"><a href="nhst.html#cb238-13" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb238-14"><a href="nhst.html#cb238-14" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
-<span id="cb238-15"><a href="nhst.html#cb238-15" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">16</span>),</span>
-<span id="cb238-16"><a href="nhst.html#cb238-16" tabindex="-1"></a>    <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>)</span>
-<span id="cb238-17"><a href="nhst.html#cb238-17" tabindex="-1"></a>  )</span></code></pre></div>
-<p><img src="_main_files/figure-html/unnamed-chunk-69-2.png" alt="" width="672" /></p>
-<div class="sourceCode" id="cb239"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb239-1"><a href="nhst.html#cb239-1" tabindex="-1"></a><span class="co"># Compute 96% credible interval</span></span>
-<span id="cb239-2"><a href="nhst.html#cb239-2" tabindex="-1"></a>credible_interval <span class="ot">&lt;-</span> <span class="fu">quantile</span>(posterior_samples[, <span class="st">&quot;rho&quot;</span>], <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.98</span>))</span>
-<span id="cb239-3"><a href="nhst.html#cb239-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;96% Credible Interval for rho:&quot;</span>,</span>
-<span id="cb239-4"><a href="nhst.html#cb239-4" tabindex="-1"></a>    credible_interval[<span class="dv">1</span>], <span class="st">&quot;to&quot;</span>, credible_interval[<span class="dv">2</span>], <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb242"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb242-1"><a href="nhst.html#cb242-1" tabindex="-1"></a><span class="co"># Independent-candidate M-H = Independent-candidate Metropolis-Hastings algorithm</span></span>
+<span id="cb242-2"><a href="nhst.html#cb242-2" tabindex="-1"></a></span>
+<span id="cb242-3"><a href="nhst.html#cb242-3" tabindex="-1"></a>posterior_samples <span class="sc">%&gt;%</span></span>
+<span id="cb242-4"><a href="nhst.html#cb242-4" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rho)) <span class="sc">+</span></span>
+<span id="cb242-5"><a href="nhst.html#cb242-5" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb242-6"><a href="nhst.html#cb242-6" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="st">&quot;lightblue&quot;</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span></span>
+<span id="cb242-7"><a href="nhst.html#cb242-7" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">color =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb242-8"><a href="nhst.html#cb242-8" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb242-9"><a href="nhst.html#cb242-9" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">&quot;Posterior Distribution of Correlation (&quot;</span>, rho, <span class="st">&quot;)&quot;</span>)),</span>
+<span id="cb242-10"><a href="nhst.html#cb242-10" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">&quot;Correlation (&quot;</span>, rho, <span class="st">&quot;)&quot;</span>)),</span>
+<span id="cb242-11"><a href="nhst.html#cb242-11" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Density&quot;</span></span>
+<span id="cb242-12"><a href="nhst.html#cb242-12" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb242-13"><a href="nhst.html#cb242-13" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb242-14"><a href="nhst.html#cb242-14" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb242-15"><a href="nhst.html#cb242-15" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">16</span>),</span>
+<span id="cb242-16"><a href="nhst.html#cb242-16" tabindex="-1"></a>    <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>)</span>
+<span id="cb242-17"><a href="nhst.html#cb242-17" tabindex="-1"></a>  )</span></code></pre></div>
+<p><img src="_main_files/figure-html/unnamed-chunk-70-2.png" alt="" width="672" /></p>
+<div class="sourceCode" id="cb243"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb243-1"><a href="nhst.html#cb243-1" tabindex="-1"></a><span class="co"># Compute 96% credible interval</span></span>
+<span id="cb243-2"><a href="nhst.html#cb243-2" tabindex="-1"></a>credible_interval <span class="ot">&lt;-</span> <span class="fu">quantile</span>(posterior_samples[, <span class="st">&quot;rho&quot;</span>], <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.98</span>))</span>
+<span id="cb243-3"><a href="nhst.html#cb243-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;96% Credible Interval for rho:&quot;</span>,</span>
+<span id="cb243-4"><a href="nhst.html#cb243-4" tabindex="-1"></a>    credible_interval[<span class="dv">1</span>], <span class="st">&quot;to&quot;</span>, credible_interval[<span class="dv">2</span>], <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## 96% Credible Interval for rho: -0.9083272 to -0.6384908</code></pre>
-<div class="sourceCode" id="cb241"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb241-1"><a href="nhst.html#cb241-1" tabindex="-1"></a><span class="fu">median</span>(posterior_samples[, <span class="st">&quot;rho&quot;</span>])</span></code></pre></div>
+<div class="sourceCode" id="cb245"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb245-1"><a href="nhst.html#cb245-1" tabindex="-1"></a><span class="fu">median</span>(posterior_samples[, <span class="st">&quot;rho&quot;</span>])</span></code></pre></div>
 <pre><code>## [1] -0.8159496</code></pre>
 <p>The following intervals were obtained in three different ways:</p>
 <ul>

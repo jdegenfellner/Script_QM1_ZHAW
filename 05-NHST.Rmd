@@ -679,6 +679,40 @@ pt(-9.078319, df = 9) * 2 # two-sided
 ```
 This matches the output of the `t.test` function in R.
 
+**Confidence interval and test are equivalent:**
+
+The two-sided test above reports a 94 percent confidence interval from $17.888$ to $20.612$. 
+What happens if we use these two limits as $\mu_0$?
+
+```{r}
+t.test(my_data$weight, mu = 17.888,
+       alternative = "two.sided", conf.level = 0.94)
+
+t.test(my_data$weight, mu = 20.612,
+       alternative = "two.sided", conf.level = 0.94)
+```
+
+In both cases, the $p$-value is $0.06 = 1 - 0.94$. The limits of the interval are exactly the border:
+
+- For every $\mu_0$ between $17.888$ and $20.612$, the $p$-value is larger than $0.06$, 
+  and we would not reject $H_0: \mu = \mu_0$ at $\alpha = 0.06$.
+- For every $\mu_0$ outside the interval, the $p$-value is smaller than $0.06$. 
+  Our $\mu_0 = 25$ from above lies far outside.
+
+As with the [binomial test](#binomial-test), the 94 percent confidence interval contains exactly those values $\mu_0$ 
+for which the two-sided test would not reject $H_0$ at the 6% level.
+
+With `alternative = "less"`, the 94 percent confidence interval is $-\infty$ to $20.338$. 
+It contains exactly those values $\mu_0$ for which the one-sided test of $H_0: \mu \ge \mu_0$ against $H_1: \mu < \mu_0$ 
+would not reject $H_0$ at the 6% level. At $\mu_0 = 20.338$, the $p$-value is $0.06$. 
+For every larger $\mu_0$ it is smaller, for every smaller $\mu_0$ it is larger.
+
+There is no lower limit, because this test looks in one direction only. 
+A sample mean of $19.25$ can speak for "the true mean is smaller than $\mu_0$" only if $\mu_0$ is large. 
+However small we choose $\mu_0$, this test will never reject $H_0$.
+
+With `alternative = "greater"`, we get the mirror image: $18.162$ to $\infty$.
+
 **[Assumptions of the $t$-test](https://en.wikipedia.org/wiki/Student%27s_t-test#Assumptions)**:
 
 You will often see that researchers check if the *data* is normally distributed. 
