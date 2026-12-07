@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulating the sample mean: is it normally distributed?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232a78d6'/%3E%3Cpath d='M8 48c12 0 14-32 24-32s12 32 24 32' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ffffff; --card:#f6f7f9; --ink:#1f2933; --ink2:#52606d; --line:#cbd2d9;
+  --blue:#2a78d6; --blueFill:#cfdef5; --teal:#0f9d8a; --orange:#eb6834; --orangeFill:#fbd9cd;
+  --grey:#52606d; --greyFill:#e4e7eb; --accent:#2a78d6; --violet:#7c5cc4; --gold:#b7791f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181d; --card:#1c222a; --ink:#e6e9ee; --ink2:#a3adb8; --line:#3a4350;
+    --blue:#4a95f0; --blueFill:#1e3a60; --teal:#2ec4ae; --orange:#f08a5d; --orangeFill:#4a2a1e;
+    --grey:#a3adb8; --greyFill:#2a313b; --accent:#3987e5; --violet:#a78bfa; --gold:#e0b34f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:1.3rem;margin:0 0 4px}
+h2{font-size:1rem;margin:16px 0 6px}
+.lead{color:var(--ink2);margin:0 0 12px;max-width:95ch}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:10px 0}
+@media (max-width:900px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.controls{grid-template-columns:1fr}}
+.sl{background:var(--card);border-radius:12px;padding:8px 14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--ink2)}
+.sl output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.sl select{width:100%;font:inherit;font-size:.95rem;margin:5px 0 2px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sl small{display:block;color:var(--ink2);font-size:.78rem}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;align-items:center}
+.presets span{font-size:.88rem;color:var(--ink2)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:10px;font:inherit;font-size:.88rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:8px 14px}
+.card .k{font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.card .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.card .s{font-size:.8rem;color:var(--ink2)}
+.cB .v{color:var(--blue)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+svg text{font:12.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+svg .ax{stroke:var(--line);stroke-width:1}
+svg .tk{fill:var(--ink2);font-size:11.5px}
+svg .el{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.freq{background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:.95rem;font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:.9rem;margin-top:10px;max-width:95ch}
+table.cmp{border-collapse:collapse;margin:8px 0 4px;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:5px 16px;text-align:right;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;padding-left:0}
+table.cmp th{font-weight:600;color:var(--ink2);font-size:.82rem}
+table.cmp td.sim{color:var(--blue);font-weight:700}
+table.cmp td.d1{color:var(--teal);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--ink2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.legend i.ln{height:0;border-top:2.5px solid;border-radius:0}
+.legend i.ds{height:0;border-top:2.5px dashed;border-radius:0}
+.legend i.dt{width:8px;height:8px;border-radius:50%}
+.legend i.tr{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--ink);border-radius:0}
+.legend i.rg{width:0;height:12px;border-left:2px solid;border-radius:0}
+.xb{text-decoration:overline}
+.sl .val{color:var(--ink);font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;margin:1px 0 5px}
+</style>
+</head>
+<body>
+<main>
+<h1>Is the sample mean <span class="xb">X</span> normally distributed?</h1>
+<p class="lead">The t-test assumes that the sample mean <span class="xb">X</span> is normally distributed. The single observations do not have to be normal for that. Here a sample of size n is drawn from a distribution of your choice again and again, and the mean of every sample is kept. The bars show how these means are distributed. The curve is the normal distribution N(&mu;, &sigma;&sup2;/n) that they should follow. If the data are normal, <span class="xb">X</span> is exactly normal for every n. For the other distributions, watch what happens when you increase n.</p>
+
+<div class="controls">
+  <div class="sl"><label for="dist">Distribution of the data</label>
+    <select id="dist">
+      <optgroup label="Continuous">
+        <option value="norm">Normal</option>
+        <option value="unif">Uniform</option>
+        <option value="exp" selected>Exponential</option>
+        <option value="gamma">Gamma</option>
+        <option value="t">t distribution</option>
+        <option value="lnorm">Lognormal</option>
+        <option value="bimod">Two humps</option>
+      </optgroup>
+      <optgroup label="Discrete">
+        <option value="bern">Coin (0 or 1)</option>
+        <option value="pois">Poisson</option>
+        <option value="die">Die (1 to 6)</option>
+      </optgroup>
+    </select></div>
+  <div class="sl"><label for="par"><span id="par_lab">Parameter</span> <output id="o_par"></output></label>
+    <input id="par" type="range" min="0" max="1" step="0.1" value="0.5" disabled>
+    <small id="par_hint"></small></div>
+  <div class="sl"><label for="n">Sample size n <output id="o_n"></output></label>
+    <input id="n" type="range" min="0" max="21" step="1" value="4">
+    <small>from 1 to 1000, the plots follow at once</small></div>
+  <div class="sl"><label>Single observations</label>
+    <div class="val" id="o_ms"></div>
+    <label>Standard error &sigma;/&radic;n <output id="o_se"></output></label>
+    <small>the standard deviation of <span class="xb">X</span></small></div>
+</div>
+
+<div class="presets">
+  <button class="btn" id="b1">Draw 1 sample</button>
+  <button class="btn" id="b100">Draw 100</button>
+  <button class="btn" id="b10k">Draw 10 000</button>
+  <button class="btn primary" id="brun">Run</button>
+  <button class="btn" id="breset">Reset</button>
+</div>
+<div class="presets">
+  <span>Examples:</span>
+  <button class="btn" data-pre="norm||10">Mouse weights in the script: normal, n = 10</button>
+  <button class="btn" data-pre="norm||2">Normal, n = 2</button>
+  <button class="btn" data-pre="exp||5">Exponential, n = 5</button>
+  <button class="btn" data-pre="exp||100">Exponential, n = 100</button>
+  <button class="btn" data-pre="t|3|10">t with 3 df, n = 10</button>
+  <button class="btn" data-pre="lnorm|1|30">Lognormal, n = 30</button>
+  <button class="btn" data-pre="bern|0.1|30">Coin with p = 0.1, n = 30</button>
+</div>
+
+<div class="freq" id="obs"></div>
+
+<div class="cards">
+  <div class="card"><div class="k">Samples drawn</div><div class="v" id="c_n">0</div><div class="s" id="c_last">No sample yet</div></div>
+  <div class="card cB"><div class="k">Mean of the sample means</div><div class="v" id="c_m">&ndash;</div><div class="s" id="c_m_s"></div></div>
+  <div class="card cB"><div class="k">SD of the sample means</div><div class="v" id="c_sd">&ndash;</div><div class="s" id="c_sd_s"></div></div>
+  <div class="card cB"><div class="k">Skewness of the sample means</div><div class="v" id="c_sk">&ndash;</div><div class="s">0 for a normal distribution</div></div>
+</div>
+
+<h2>The data: single observations and the latest sample</h2>
+<div class="legend" id="l0"></div>
+<svg id="g0" viewBox="0 0 960 210" role="img" aria-label="Distribution of the single observations with the latest sample and its mean"></svg>
+
+<h2>Distribution of the sample means <span class="xb">X</span></h2>
+<div class="legend" id="l2"></div>
+<svg id="g2" viewBox="0 0 960 320" role="img" aria-label="Histogram of the simulated sample means with the normal curve"></svg>
+
+<h2>Normal Q-Q plot of the sample means</h2>
+<div class="legend" id="l3"></div>
+<svg id="g3" viewBox="0 0 960 340" role="img" aria-label="Normal quantile-quantile plot of the simulated sample means"></svg>
+
+<h2>The sample means compared with a normal distribution</h2>
+<table class="cmp" id="tab"></table>
+<p class="note" id="n_theory"></p>
+
+<p class="note"><b>How to read the plots.</b> The top plot shows the distribution of the single observations and the latest sample drawn from it. The mean of this sample is one value in the second plot, which collects the means of all samples. Its axis is centred at &mu; and scaled in standard errors, so the normal curve stays in place when you change n, while the labels show the actual values of <span class="xb">X</span>. In the Q-Q plot every point compares a simulated mean with the value a normal distribution would put at the same rank. Points on the line mean that <span class="xb">X</span> is normally distributed. Look at the two ends. If the points form a bow that lies above the line at both ends, <span class="xb">X</span> is skewed to the right: its right tail is longer and its left tail shorter than normal (exponential with small n). A bow below the line at both ends means skewed to the left. If the points lie below the line at the left end and above it at the right end, both tails are heavier than normal (t with 3 degrees of freedom). The other way round, both tails are lighter than normal (uniform with n = 2). In the middle the points are close to the line in all these cases. Steps mean that <span class="xb">X</span> can only take a few different values.</p>
+<p class="note"><b>Normal data.</b> If the single observations are normally distributed, <span class="xb">X</span> is exactly normally distributed for every n, even for n = 1 or n = 2. Choose &ldquo;Normal&rdquo; and try it.</p>
+<p class="note"><b>Other distributions.</b> The central limit theorem says that <span class="xb">X</span> becomes approximately normal when n grows, as long as the variance of the data is finite. How large n has to be depends on the distribution. For symmetric distributions without heavy tails (uniform, two humps, die) a handful of observations is enough. For skewed distributions (exponential, gamma with a small shape, lognormal) the means stay skewed for much longer, and with heavy tails (t with 3 degrees of freedom) the tails of <span class="xb">X</span> stay heavier than normal.</p>
+<p class="note"><b>Discrete data.</b> With a coin, a die or counts, <span class="xb">X</span> can only take the values k/n. It can then be normal only approximately, and the bars are drawn at the values that can occur. For the coin, <span class="xb">X</span> is the proportion of ones in the sample. This is the approximation behind the proportions test in the script.</p>
+<p class="note">The t statistic also contains the sample standard deviation s. This page looks at <span class="xb">X</span> only. Whenever you change the distribution, its parameter or n, 10 000 new samples are drawn straight away, so you can move the slider for n and watch the bars. Press Reset to start from an empty plot and draw sample by sample. Then every sample adds one block of fixed size, so the picture fills up. From 200 samples on the bars are rescaled to a total area of 1. The small triangle on the axis marks the latest sample mean. At most 100 000 samples are kept.</p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const NS=[1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,300,500,1000];
+const MAXN=100000, NMIN=200, ZM=4.5, BW=0.2, AUTO=10000;
+const S={key:'exp',par:NaN,d:null,n:5,se:1,sums:new Float64Array(MAXN),N:0,sz:0,sz2:0,sz3:0,sz4:0,in1:0,in2:0,lo2:0,hi2:0,out:0,
+  lastX:new Float64Array(1000),lastN:0,lastSum:NaN,running:false,timer:null,pending:0,ptimer:null};
+
+// ---------- numerics ----------
+function lgamma(z){
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);
+  z-=1; let a=c[0]; for(let i=1;i<9;i++) a+=c[i]/(z+i);
+  const t=z+7.5; return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a);
+}
+function erfc(x){
+  const z=Math.abs(x), t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;
+}
+const dnorm = z => Math.exp(-0.5*z*z)/Math.sqrt(2*Math.PI);
+const pnorm = z => 0.5*erfc(-z/Math.SQRT2);
+function qnorm(p){
+  const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  const tail = q => (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  if(p<0.02425) return tail(Math.sqrt(-2*Math.log(p)));
+  if(p>1-0.02425) return -tail(Math.sqrt(-2*Math.log(1-p)));
+  const q=p-0.5, r=q*q;
+  return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+
+// ---------- random numbers ----------
+let spare=null;
+function rnorm(){
+  if(spare!==null){ const v=spare; spare=null; return v; }
+  let u=0; while(u===0) u=Math.random();
+  const r=Math.sqrt(-2*Math.log(u)), a=2*Math.PI*Math.random();
+  spare=r*Math.sin(a); return r*Math.cos(a);
+}
+function rgamma(k){
+  if(k<1){ let u=0; while(u===0) u=Math.random(); return rgamma(k+1)*Math.pow(u,1/k); }
+  const d=k-1/3, c=1/Math.sqrt(9*d);
+  for(;;){
+    let x, v; do{ x=rnorm(); v=1+c*x; }while(v<=0);
+    v=v*v*v; const u=Math.random(), x2=x*x;
+    if(u<1-0.0331*x2*x2) return d*v;
+    if(Math.log(u)<0.5*x2+d*(1-v+Math.log(v))) return d*v;
+  }
+}
+function rpois(l){ const e=Math.exp(-l); let k=0, p=1; do{ k++; p*=Math.random(); }while(p>e); return k-1; }
+
+// ---------- distributions of the single observations ----------
+const DISTS={
+  norm:{par:null,make(){ const m=20,s=2; return {label:'Normal with μ = 20 and σ = 2, like the mouse weights in the script',mu:m,sd:s,skew:0,exk:0,lo:m-4*s,hi:m+4*s,
+    draw:()=>m+s*rnorm(),dens:x=>dnorm((x-m)/s)/s}; }},
+  unif:{par:null,make(){ return {label:'Uniform between 0 and 1',mu:0.5,sd:Math.sqrt(1/12),skew:0,exk:-1.2,lo:-0.15,hi:1.15,
+    draw:()=>Math.random(),dens:x=>x>=0&&x<=1?1:0}; }},
+  exp:{par:null,make(){ return {label:'Exponential with rate 1',mu:1,sd:1,skew:2,exk:6,lo:0,hi:6,
+    draw:()=>-Math.log(1-Math.random()),dens:x=>x>=0?Math.exp(-x):0}; }},
+  gamma:{par:{lab:'Shape',min:0.3,max:10,step:0.1,def:2,dec:1,hint:'small shape: very skewed'},make(k){ const lg=lgamma(k); return {label:`Gamma with shape ${k.toFixed(1)} and scale 1`,mu:k,sd:Math.sqrt(k),skew:2/Math.sqrt(k),exk:6/k,lo:0,hi:k+5*Math.sqrt(k)+1,ycap:k<1?1.5:0,
+    draw:()=>rgamma(k),dens:x=>x>0?Math.exp((k-1)*Math.log(x)-x-lg):0}; }},
+  t:{par:{lab:'Degrees of freedom',min:3,max:30,step:1,def:3,dec:0,hint:'few degrees of freedom: heavy tails'},make(v){ const c=Math.exp(lgamma((v+1)/2)-lgamma(v/2))/Math.sqrt(v*Math.PI); return {label:`t distribution with ${v} degrees of freedom`,mu:0,sd:Math.sqrt(v/(v-2)),skew:0,exk:v>4?6/(v-4):Infinity,lo:-6,hi:6,
+    draw:()=>rnorm()/Math.sqrt(2*rgamma(v/2)/v),dens:x=>c*Math.pow(1+x*x/v,-(v+1)/2)}; }},
+  lnorm:{par:{lab:'SD on the log scale',min:0.25,max:1.25,step:0.05,def:1,dec:2,hint:'large value: very skewed'},make(s){ const w=Math.exp(s*s); return {label:`Lognormal: the logarithm of the data is normal with mean 0 and standard deviation ${s.toFixed(2)}`,mu:Math.sqrt(w),sd:Math.sqrt((w-1)*w),skew:(w+2)*Math.sqrt(w-1),exk:w*w*w*w+2*w*w*w+3*w*w-6,lo:0,hi:1.1*Math.exp(2.2*s),
+    draw:()=>Math.exp(s*rnorm()),dens:x=>x>0?dnorm(Math.log(x)/s)/(x*s):0}; }},
+  bimod:{par:null,make(){ const a=2,s=0.6,v=s*s+a*a; return {label:'Two humps: half of the data around −2, half around +2',mu:0,sd:Math.sqrt(v),skew:0,exk:(3*s*s*s*s+6*s*s*a*a+a*a*a*a)/(v*v)-3,lo:-5,hi:5,
+    draw:()=>(Math.random()<0.5?-a:a)+s*rnorm(),dens:x=>0.5*(dnorm((x+a)/s)+dnorm((x-a)/s))/s}; }},
+  bern:{par:{lab:'Probability of a 1',min:0.01,max:0.99,step:0.01,def:0.1,dec:2,hint:'the sample mean is the proportion of ones'},make(p){ const q=1-p; return {label:`Coin: 1 with probability ${p.toFixed(2)}, otherwise 0`,mu:p,sd:Math.sqrt(p*q),skew:(1-2*p)/Math.sqrt(p*q),exk:(1-6*p*q)/(p*q),discrete:true,support:[0,1],
+    draw:()=>Math.random()<p?1:0,pmf:k=>k===1?p:q}; }},
+  pois:{par:{lab:'Mean λ',min:0.2,max:10,step:0.1,def:1,dec:1,hint:'counts 0, 1, 2, …'},make(l){ const top=Math.ceil(l+5*Math.sqrt(l)+3), sup=[]; for(let k=0;k<=top;k++) sup.push(k); return {label:`Poisson with mean ${l.toFixed(1)}`,mu:l,sd:Math.sqrt(l),skew:1/Math.sqrt(l),exk:1/l,discrete:true,support:sup,
+    draw:()=>rpois(l),pmf:k=>Math.exp(k*Math.log(l)-l-lgamma(k+1))}; }},
+  die:{par:null,make(){ return {label:'Fair die with the values 1 to 6',mu:3.5,sd:Math.sqrt(35/12),skew:0,exk:-6*37/(5*35),discrete:true,support:[1,2,3,4,5,6],
+    draw:()=>1+Math.floor(6*Math.random()),pmf:()=>1/6}; }}
+};
+
+// ---------- model ----------
+function setPar(key,value){
+  const sp=DISTS[key].par, e=$('par');
+  if(sp){ e.min=sp.min; e.max=sp.max; e.step=sp.step; e.value=(value===undefined||value===''||!isFinite(+value))?sp.def:+value; e.disabled=false; }
+  else e.disabled=true;
+}
+function choose(key,par,n){ $('dist').value=key; setPar(key,par); $('n').value=Math.max(0,NS.indexOf(n)); changed(); }
+function rebuild(){
+  const key=DISTS[$('dist').value]?$('dist').value:'exp', spec=DISTS[key];
+  let p=NaN;
+  if(spec.par){ p=+$('par').value; if(!isFinite(p)||p<spec.par.min||p>spec.par.max){ p=spec.par.def; $('par').value=p; } }
+  S.key=key; S.par=p; S.d=spec.make(p);
+  S.n=NS[Math.min(NS.length-1,Math.max(0,Math.round(+$('n').value)||0))];
+  S.se=S.d.sd/Math.sqrt(S.n);
+  reset();
+}
+function reset(){
+  stop(); S.N=0; S.sz=0; S.sz2=0; S.sz3=0; S.sz4=0; S.in1=0; S.in2=0; S.lo2=0; S.hi2=0; S.out=0; S.lastN=0; S.lastSum=NaN;
+  render();
+}
+// m samples of size n: draw the n values, keep their sum
+function draw(m){
+  const d=S.d, n=S.n, mu=d.mu, se=S.se, buf=S.lastX, g=d.draw;
+  for(let j=0;j<m&&S.N<MAXN;j++){
+    let s=0; for(let i=0;i<n;i++){ const x=g(); buf[i]=x; s+=x; }
+    S.sums[S.N++]=s; S.lastSum=s; S.lastN=n;
+    const z=(s/n-mu)/se, z2=z*z, a=Math.abs(z);
+    S.sz+=z; S.sz2+=z2; S.sz3+=z2*z; S.sz4+=z2*z2;
+    if(a<=1) S.in1++;
+    if(a<=2) S.in2++; else if(z<0) S.lo2++; else S.hi2++;
+    if(a>ZM) S.out++;
+  }
+}
+function moments(){
+  const N=S.N; if(!N) return {mean:NaN,sd:NaN,skew:NaN,exk:NaN};
+  const m1=S.sz/N, q2=S.sz2/N, q3=S.sz3/N, q4=S.sz4/N;
+  const m2=q2-m1*m1, m3=q3-3*m1*q2+2*m1*m1*m1, m4=q4-4*m1*q3+6*m1*m1*q2-3*m1*m1*m1*m1;
+  const ok=N>2&&m2>1e-12;
+  return {mean:S.d.mu+S.se*m1, sd:N>1?S.se*Math.sqrt(Math.max(m2,0)*N/(N-1)):NaN, skew:ok?m3/Math.pow(m2,1.5):NaN, exk:ok?m4/(m2*m2)-3:NaN};
+}
+
+// ---------- drawing ----------
+const W=960, L=52, R=14, PW=W-L-R;
+const XB='<span class="xb">X</span>';
+const f = (v,d) => v.toFixed(d).replace('-','−');
+const num = v => v.toLocaleString('en-US').replace(/,/g,' ');
+function niceStep(range,target){ const raw=range/target, p=Math.pow(10,Math.floor(Math.log10(raw))), r=raw/p; return (r<=1?1:r<=2?2:r<=5?5:10)*p; }
+const decFor = step => Math.max(0,Math.min(4,-Math.floor(Math.log10(step)+1e-9)));
+const xdec = () => Math.max(1,Math.min(4,Math.ceil(-Math.log10(S.se))+1));
+function legendHtml(items){
+  return items.map(it=>{
+    const sw = it.t==='rect' ? `<i style="background:${it.c}"></i>` : it.t==='dot' ? `<i class="dt" style="background:${it.c}"></i>` : it.t==='tri' ? `<i class="tr" style="border-bottom-color:${it.c||'var(--ink)'}"></i>` : it.t==='rug' ? `<i class="rg" style="border-left-color:${it.c}"></i>` : it.t==='none' ? '' : `<i class="${it.d?'ds':'ln'}" style="border-top-color:${it.c}"></i>`;
+    return `<span>${sw}${it.l}</span>`;
+  }).join('');
+}
+
+function renderData(){
+  const d=S.d, H0=210, T0=14, B0=40, PH0=H0-T0-B0, base=T0+PH0, n=S.lastN;
+  const lo=d.discrete?d.support[0]-0.75:d.lo, hi=d.discrete?d.support[d.support.length-1]+0.75:d.hi;
+  const sx=x=>L+(Math.min(Math.max(x,lo),hi)-lo)/(hi-lo)*PW;
+  let g=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/>`;
+  const tick=(v,lab)=>`<line class="ax" x1="${sx(v).toFixed(2)}" x2="${sx(v).toFixed(2)}" y1="${base}" y2="${base+5}"/><text class="tk" x="${sx(v).toFixed(2)}" y="${base+18}" text-anchor="middle">${lab}</text>`;
+  if(d.discrete){ const st=d.support.length>14?2:1; for(const k of d.support) if((k-d.support[0])%st===0) g+=tick(k,String(k)); }
+  else { const st=niceStep(hi-lo,9), dc=decFor(st); for(let v=Math.ceil(lo/st-1e-9)*st; v<=hi+1e-9; v+=st) g+=tick(v,f(v,dc)); }
+  g+=`<text x="${L+PW/2}" y="${H0-6}" text-anchor="middle">value of a single observation</text>`;
+  g+=`<text transform="translate(14 ${T0+PH0/2}) rotate(-90)" text-anchor="middle">${d.discrete?'probability':'density'}</text>`;
+  if(d.discrete){
+    const pm=d.support.map(d.pmf), ymax=Math.min(1.05,Math.max(0.5,1.6*Math.max(...pm)));
+    const sy=p=>base-Math.min(p,ymax)/ymax*PH0, bw=Math.min(0.56*PW/(hi-lo),80), first=d.support[0], last=d.support[d.support.length-1];
+    d.support.forEach((k,i)=>{ g+=`<rect x="${(sx(k)-bw/2).toFixed(2)}" y="${sy(pm[i]).toFixed(2)}" width="${bw.toFixed(2)}" height="${(base-sy(pm[i])).toFixed(2)}" fill="var(--greyFill)" stroke="var(--grey)" stroke-width="1"/>`; });
+    if(n){
+      const cnt=new Map(); for(let i=0;i<n;i++){ const k=Math.min(Math.max(S.lastX[i],first),last); cnt.set(k,(cnt.get(k)||0)+1); }
+      for(const [k,c] of cnt){ const y=sy(c/n); g+=`<rect x="${(sx(k)-bw*0.19).toFixed(2)}" y="${y.toFixed(2)}" width="${(bw*0.38).toFixed(2)}" height="${(base-y).toFixed(2)}" fill="var(--blue)" opacity="0.85"/>`; }
+    }
+  } else {
+    const M=400, ys=[]; let top=0;
+    for(let i=0;i<=M;i++){ const y=d.dens(lo+(hi-lo)*i/M); ys.push(y); if(isFinite(y)&&y>top) top=y; }
+    const ymax=(d.ycap||top)*1.06, sy=y=>base-Math.min(isFinite(y)?y:ymax,ymax)/ymax*PH0;
+    let q=`M${L} ${base}`; for(let i=0;i<=M;i++) q+=`L${(L+PW*i/M).toFixed(2)} ${sy(ys[i]).toFixed(2)}`; q+=`L${W-R} ${base}Z`;
+    g+=`<path d="${q}" fill="var(--greyFill)" stroke="var(--grey)" stroke-width="1.5" stroke-linejoin="round"/>`;
+    if(n){ const op=n<=30?0.9:Math.max(0.14,30/n), sw=n<=60?1.8:1.1; let r='';
+      for(let i=0;i<n;i++){ const X=sx(S.lastX[i]).toFixed(2); r+=`M${X} ${base-1}v-17`; }
+      g+=`<path d="${r}" stroke="var(--blue)" stroke-width="${sw}" opacity="${op.toFixed(2)}" fill="none"/>`; }
+  }
+  const Xm=sx(d.mu), am=Xm>W-R-120?'end':'start';
+  g+=`<line x1="${Xm.toFixed(2)}" x2="${Xm.toFixed(2)}" y1="${T0}" y2="${base}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4"/><text class="el" x="${(Xm+(am==='end'?-6:6)).toFixed(2)}" y="${T0+11}" text-anchor="${am}">μ = ${f(d.mu,3)}</text>`;
+  if(n){ const X=sx(S.lastSum/n).toFixed(2); g+=`<path d="M${X} ${base+1}l-6.5 9h13z" fill="var(--blue)" stroke="var(--bg)" stroke-width="1"/>`; }
+  $('l0').innerHTML=legendHtml([{t:'rect',c:'var(--greyFill)',l:d.discrete?'probabilities of the single values':'distribution of the single observations'},{t:'line',c:'var(--ink)',d:1,l:'true mean μ'}]
+    .concat(n?[d.discrete?{t:'rect',c:'var(--blue)',l:`relative frequencies in the latest sample (n = ${n})`}:{t:'rug',c:'var(--blue)',l:`the ${n===1?'value':n+' values'} of the latest sample`},{t:'tri',c:'var(--blue)',l:'mean of the latest sample'}]:[]));
+  $('g0').innerHTML=g;
+}
+
+function render(){
+  const d=S.d, n=S.n, mu=d.mu, se=S.se, N=S.N, xd=xdec(), mo=moments(), sp=DISTS[S.key].par;
+  // controls and summary
+  $('o_n').textContent=n;
+  $('par_lab').textContent=sp?sp.lab:'No parameter';
+  $('o_par').textContent=sp?S.par.toFixed(sp.dec):'';
+  $('par_hint').textContent=sp?sp.hint:'this distribution is fixed';
+  $('o_ms').textContent=`μ = ${f(mu,3)}, σ = ${f(d.sd,3)}`;
+  $('o_se').textContent=f(se,xd+1);
+  const vd=d.discrete?0:Math.min(3,decFor(niceStep(d.hi-d.lo,9))+2);
+  let last='';
+  if(S.lastN){ const k=Math.min(S.lastN,10), vals=[]; for(let i=0;i<k;i++) vals.push(f(S.lastX[i],vd));
+    last=`<br><b>Latest sample:</b> ${vals.join(', ')}${S.lastN>k?', … ('+S.lastN+' values)':''}. Its mean is ${f(S.lastSum/S.lastN,xd)}.`; }
+  $('obs').innerHTML=`<b>Data:</b> ${d.label}. One sample consists of n = ${n} independent ${n===1?'observation':'observations'}.`+last;
+  $('c_n').textContent=num(N);
+  $('c_last').textContent=N?`latest sample mean ${f(S.lastSum/S.lastN,xd)}`+(N>=MAXN?', limit reached':''):'No sample yet';
+  $('c_m').textContent=N?f(mo.mean,xd):'–';
+  $('c_m_s').textContent=`true mean μ = ${f(mu,xd)}`;
+  $('c_sd').textContent=isFinite(mo.sd)?f(mo.sd,xd+1):'–';
+  $('c_sd_s').textContent=`standard error σ/√n = ${f(se,xd+1)}`;
+  $('c_sk').textContent=isFinite(mo.skew)?f(mo.skew,3):'–';
+
+  renderData();
+
+  // ----- histogram of the sample means, x axis in standard errors from mu -----
+  const H=320, T=14, B=58, PH=H-T-B, base=T+PH, sx=z=>L+(z+ZM)/(2*ZM)*PW;
+  const bars=[];
+  if(N){
+    if(d.discrete){
+      const dz=1/(d.sd*Math.sqrt(n)), m=Math.max(1,Math.round(BW/dz)), kc=Math.round(n*mu), o=m>>1, cnt=new Map();
+      for(let i=0;i<N;i++){ const j=Math.floor((Math.round(S.sums[i])-kc+o)/m); cnt.set(j,(cnt.get(j)||0)+1); }
+      for(const [j,c] of cnt) bars.push({z0:(kc-o+j*m-0.5-n*mu)*dz,w:m*dz,c:c});
+    } else {
+      const nb=Math.round(2*ZM/BW), cnt=new Float64Array(nb);
+      for(let i=0;i<N;i++){ const j=Math.floor(((S.sums[i]/n-mu)/se+ZM)/BW); if(j>=0&&j<nb) cnt[j]++; }
+      for(let j=0;j<nb;j++) if(cnt[j]) bars.push({z0:-ZM+j*BW,w:BW,c:cnt[j]});
+    }
+  }
+  const Nd=Math.max(N,NMIN), building=N>0&&N<NMIN;
+  let maxd=0; for(const b of bars){ b.d=b.c/Nd/b.w; if(b.z0+b.w>-ZM&&b.z0<ZM&&b.d>maxd) maxd=b.d; }
+  const YM=[0.5,0.75,1,1.5,2.5].find(v=>v>=1.05*maxd)||2.5, cut=maxd>YM, sy=v=>base-Math.min(v,YM)/YM*PH;
+  let h=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${base}"/>`;
+  for(let z=-4;z<=4;z++){ const X=sx(z).toFixed(2);
+    h+=`<line class="ax" x1="${X}" x2="${X}" y1="${base}" y2="${base+5}"/><text x="${X}" y="${base+18}" text-anchor="middle">${f(mu+z*se,xd)}</text><text class="tk" x="${X}" y="${base+32}" text-anchor="middle">${z===0?'μ':(z<0?'−':'+')+Math.abs(z)+' SE'}</text>`; }
+  for(let i=0;i<=5;i++){ const v=YM*i/5; h+=`<line class="ax" x1="${L-5}" x2="${L}" y1="${sy(v).toFixed(2)}" y2="${sy(v).toFixed(2)}"/><text class="tk" x="${L-8}" y="${(sy(v)+4).toFixed(2)}" text-anchor="end">${v.toFixed(YM===0.75?2:1)}</text>`; }
+  h+=`<text x="${L+PW/2}" y="${H-6}" text-anchor="middle">sample mean <tspan text-decoration="overline">X</tspan> (SE = standard error σ/√n = ${f(se,xd+1)})</text>`;
+  h+=`<text transform="translate(14 ${T+PH/2}) rotate(-90)" text-anchor="middle">density</text>`;
+  for(const b of bars){
+    const x0=Math.max(sx(b.z0),L), x1=Math.min(sx(b.z0+b.w),W-R); if(x1<=x0) continue;
+    const wd=x1-x0, y=sy(b.d);
+    h+=`<rect x="${x0.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(wd-(wd>4?1:0),0.5).toFixed(2)}" height="${(base-y).toFixed(2)}" fill="var(--blue)" opacity="0.78"/>`;
+  }
+  let q=''; for(let i=0;i<=300;i++){ const z=-ZM+2*ZM*i/300; q+=(i?'L':'M')+sx(z).toFixed(2)+' '+sy(dnorm(z)).toFixed(2); }
+  h+=`<path d="${q}" fill="none" stroke="var(--teal)" stroke-width="2.6"/>`;
+  const zl=S.lastN?(S.lastSum/S.lastN-mu)/se:NaN;
+  if(Math.abs(zl)<=ZM) h+=`<path d="M${sx(zl).toFixed(2)} ${base+1}l-5 7h10z" fill="var(--ink)"/>`;
+  $('l2').innerHTML=legendHtml([{t:'rect',c:'var(--blue)',l:'simulated sample means'},{t:'line',c:'var(--teal)',l:'normal distribution N(μ, σ²/n)'}]
+    .concat(S.lastN?[{t:'tri',l:'latest sample mean'}]:[])
+    .concat(cut?[{t:'none',l:`↑ bars above ${YM} are cut off`}]:[])
+    .concat(S.out?[{t:'none',l:`${num(S.out)} ${S.out===1?'mean lies':'means lie'} outside the plot`}]:[])
+    .concat(building?[{t:'none',l:`building up: ${N} of ${NMIN} samples, one block per sample`}]:[]));
+  $('g2').innerHTML=h;
+
+  // ----- normal Q-Q plot -----
+  const H3=340, T3=14, B3=42, PH3=H3-T3-B3, base3=T3+PH3, QX=4, QY=5;
+  const qx=z=>L+(z+QX)/(2*QX)*PW, qy=z=>base3-(Math.min(Math.max(z,-QY),QY)+QY)/(2*QY)*PH3;
+  let c=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base3}" y2="${base3}"/><line class="ax" x1="${L}" x2="${L}" y1="${T3}" y2="${base3}"/>`;
+  for(let z=-4;z<=4;z++){ c+=`<line class="ax" x1="${qx(z).toFixed(2)}" x2="${qx(z).toFixed(2)}" y1="${base3}" y2="${base3+5}"/><text class="tk" x="${qx(z).toFixed(2)}" y="${base3+18}" text-anchor="middle">${f(z,0)}</text>`; }
+  for(let z=-4;z<=4;z+=2){ c+=`<line class="ax" x1="${L-5}" x2="${L}" y1="${qy(z).toFixed(2)}" y2="${qy(z).toFixed(2)}"/><text class="tk" x="${L-8}" y="${(qy(z)+4).toFixed(2)}" text-anchor="end">${f(z,0)}</text>`; }
+  c+=`<text x="${L+PW/2}" y="${H3-6}" text-anchor="middle">value expected under the normal distribution N(μ, σ²/n), in standard errors from μ</text>`;
+  c+=`<text transform="translate(14 ${T3+PH3/2}) rotate(-90)" text-anchor="middle">simulated mean, in standard errors from μ</text>`;
+  c+=`<line x1="${qx(-QX).toFixed(2)}" y1="${qy(-QX).toFixed(2)}" x2="${qx(QX).toFixed(2)}" y2="${qy(QX).toFixed(2)}" stroke="var(--teal)" stroke-width="2.2"/>`;
+  let qout=0;
+  if(N){
+    const zs=new Float64Array(N); for(let i=0;i<N;i++) zs[i]=(S.sums[i]/n-mu)/se; zs.sort();
+    const idx=[];
+    if(N<=400) for(let i=0;i<N;i++) idx.push(i);
+    else { const z0=qnorm(0.5/N); let prev=-1; for(let t=0;t<400;t++){ const i=Math.min(N-1,Math.max(0,Math.floor(pnorm(z0-2*z0*t/399)*N))); if(i!==prev){ idx.push(i); prev=i; } } }
+    for(const i of idx){ const X=qnorm((i+0.5)/N); if(Math.abs(X)>QX) continue; if(Math.abs(zs[i])>QY){ qout++; continue; } c+=`<circle cx="${qx(X).toFixed(2)}" cy="${qy(zs[i]).toFixed(2)}" r="2.5" fill="var(--blue)" opacity="0.75"/>`; }
+  }
+  $('l3').innerHTML=legendHtml([{t:'dot',c:'var(--blue)',l:'simulated sample means, sorted'},{t:'line',c:'var(--teal)',l:`where the points lie if ${XB} is normally distributed`}]
+    .concat(qout?[{t:'none',l:`${qout} ${qout===1?'point lies':'points lie'} above or below the plot`}]:[]));
+  $('g3').innerHTML=c;
+
+  // ----- table -----
+  const sim=v=>`<td class="sim">${v}</td>`, row=(lab,s,t)=>`<tr><td>${lab}</td>${sim(s)}<td class="d1">${t}</td></tr>`, sh=k=>N?f(k/N,4):'–';
+  $('tab').innerHTML=`<tr><th></th><th>simulated</th><th>if ${XB} is exactly normal</th></tr>`+
+    row('Mean of the sample means',N?f(mo.mean,xd+1):'–',f(mu,xd+1))+
+    row('Standard deviation of the sample means',isFinite(mo.sd)?f(mo.sd,xd+1):'–',f(se,xd+1))+
+    row('Skewness',isFinite(mo.skew)?f(mo.skew,3):'–','0')+
+    row('Excess kurtosis',isFinite(mo.exk)?f(mo.exk,3):'–','0')+
+    row('Share of means within 1 standard error of μ',sh(S.in1),'0.6827')+
+    row('Share of means within 2 standard errors of μ',sh(S.in2),'0.9545')+
+    row('Share more than 2 standard errors below μ',sh(S.lo2),'0.0228')+
+    row('Share more than 2 standard errors above μ',sh(S.hi2),'0.0228');
+  let th;
+  const rn=Math.sqrt(n);
+  if(d.skew===0&&d.exk===0) th=`The data are normal, so ${XB} is exactly normal for every n. Skewness and excess kurtosis of ${XB} are 0 already for n = 1.`;
+  else if(!isFinite(d.exk)) th=`Single observations from this distribution are symmetric (skewness 0), but their excess kurtosis is infinite. The tails of ${XB} therefore stay heavier than normal for a long time, and the simulated excess kurtosis jumps around from run to run.`;
+  else if(n===1) th=`With n = 1 the sample mean is the single observation itself. Its skewness is ${f(d.skew,3)} and its excess kurtosis ${f(d.exk,3)}. For the mean of n independent observations the skewness is divided by √n and the excess kurtosis by n.`;
+  else if(d.skew===0) th=`Single observations from this distribution are symmetric (skewness 0) and have excess kurtosis ${f(d.exk,3)}. For the mean of n = ${n} independent observations the excess kurtosis is divided by n, which gives ${f(d.exk/n,3)}. It goes to 0 quickly as n grows.`;
+  else th=`Single observations from this distribution have skewness ${f(d.skew,3)} and excess kurtosis ${f(d.exk,3)}. For the mean of n = ${n} independent observations the skewness is divided by √n and the excess kurtosis by n, which gives ${f(d.skew/rn,3)} and ${f(d.exk/n,3)}. Both go to 0 as n grows, the skewness more slowly.`;
+  $('n_theory').innerHTML=th;
+}
+
+// ---------- interaction ----------
+function stop(){ S.running=false; clearTimeout(S.timer); S.pending=0; clearTimeout(S.ptimer); $('brun').textContent='Run'; }
+// draw up to m samples, but hand control back to the browser after about 35 ms
+function timed(m){
+  const t0=performance.now(), b=Math.max(1,Math.floor(3000/S.n)); let left=m;
+  while(left>0&&S.N<MAXN){ const k=Math.min(left,b); draw(k); left-=k; if(performance.now()-t0>35) break; }
+  return S.N>=MAXN?0:left;
+}
+function pump(){ S.pending=timed(S.pending); render(); if(S.pending>0) S.ptimer=setTimeout(pump,0); }
+function tick(){
+  if(!S.running) return;
+  timed(S.N<30?1:S.N<300?10:S.N<5000?100:2500); render();
+  if(S.N>=MAXN){ stop(); return; }
+  S.timer=setTimeout(tick,S.N<30?160:S.N<300?70:40);
+}
+$('brun').onclick=()=>{ if(S.running){ stop(); } else { stop(); S.running=true; $('brun').textContent='Pause'; tick(); } };
+$('b1').onclick=()=>{ stop(); draw(1); render(); };
+$('b100').onclick=()=>{ stop(); S.pending=100; pump(); };
+$('b10k').onclick=()=>{ stop(); S.pending=10000; pump(); };
+$('breset').onclick=reset;
+// after a change of the distribution, its parameter or n: simulate again straight away
+function changed(){
+  const run=S.running; rebuild();
+  if(run){ S.running=true; $('brun').textContent='Pause'; tick(); }
+  else { S.pending=AUTO; pump(); }
+}
+$('dist').onchange=()=>{ setPar($('dist').value); changed(); };
+$('par').oninput=changed;
+$('n').oninput=changed;
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{ const [k,p,n]=b.dataset.pre.split('|'); choose(k,p,+n); });
+setPar(DISTS[$('dist').value]?$('dist').value:'exp');
+changed();
+</script>
+</body>
+</html>

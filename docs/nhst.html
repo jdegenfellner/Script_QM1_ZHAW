@@ -1140,6 +1140,15 @@ large enough sample size <span class="math inline">\(n\)</span>.</p>
 <p><strong>IF the data is normally distributed, then <span class="math inline">\(\bar{X}\)</span> is exactly normally distributed</strong>.
 This is always true
 and is probably the reason for testing for normality of the data.</p>
+<blockquote>
+<p><strong>Try it yourself.</strong> In the animation
+<a href="https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/30_Stichprobenmittel_Normalverteilung_simulieren.html">Is the sample mean <span class="math inline">\(\bar{X}\)</span> normally distributed?</a>
+samples of size <span class="math inline">\(n\)</span> are drawn again and again from a distribution of your choice
+(normal, exponential, gamma, <span class="math inline">\(t\)</span>, lognormal, coin, Poisson, die and others), and the mean of every sample is kept.
+With normal data, the sample means follow the normal curve for every <span class="math inline">\(n\)</span>.
+With the other distributions, you can watch the histogram and the Q-Q plot of the means approach the normal distribution when you increase <span class="math inline">\(n\)</span>,
+quickly for symmetric data and more slowly for skewed or heavy-tailed data.</p>
+</blockquote>
 <p>Another assumption is that <span class="math inline">\(\frac{s^2(n-1)}{\sigma^2} \sim \chi^2_{n-1}\)</span></p>
 <p><strong>Let’s try to verify this assumption empirically:</strong></p>
 <div class="sourceCode" id="cb189"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb189-1"><a href="nhst.html#cb189-1" tabindex="-1"></a><span class="co"># Load necessary libraries</span></span>

@@ -725,6 +725,14 @@ large enough sample size $n$.
 This is always true 
 and is probably the reason for testing for normality of the data.
 
+> **Try it yourself.** In the animation
+> [Is the sample mean $\bar{X}$ normally distributed?](https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/30_Stichprobenmittel_Normalverteilung_simulieren.html)
+> samples of size $n$ are drawn again and again from a distribution of your choice 
+> (normal, exponential, gamma, $t$, lognormal, coin, Poisson, die and others), and the mean of every sample is kept.
+> With normal data, the sample means follow the normal curve for every $n$. 
+> With the other distributions, you can watch the histogram and the Q-Q plot of the means approach the normal distribution when you increase $n$, 
+> quickly for symmetric data and more slowly for skewed or heavy-tailed data.
+
 Another assumption is that $\frac{s^2(n-1)}{\sigma^2} \sim \chi^2_{n-1}$
 
 **Let's try to verify this assumption empirically:**
