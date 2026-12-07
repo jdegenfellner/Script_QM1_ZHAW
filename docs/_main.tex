@@ -3619,20 +3619,20 @@ We can do more:
 \end{Shaded}
 
 \begin{verbatim}
-##             mean  median    mode HDI%     HDIlo  HDIup compVal %>compVal
-## mu1       131.06 131.195 131.159   93   36.0672 229.85                  
-## mu2         6.05   5.972   3.393   93  -83.2796  97.48                  
-## muDiff    125.01 125.073 129.498   93   -5.1371 260.40       0      95.7
-## sigma1    139.29 128.356 113.512   93   64.8513 224.29                  
-## sigma2    129.99 119.532 104.011   93   61.0061 210.37                  
-## sigmaDiff   9.29   8.387   6.484   93 -121.2246 133.36       0      56.3
-## nu         34.01  25.466   9.511   93    1.0861  82.64                  
-## log10nu     1.37   1.406   1.481   93    0.6677   2.06                  
-## effSz       0.97   0.958   0.914   93   -0.0833   2.00       0      95.7
+##              mean  median   mode HDI%     HDIlo  HDIup compVal %>compVal
+## mu1       130.665 130.851 132.42   93   32.9376 227.21                  
+## mu2         6.248   5.995   2.87   93  -82.7227  96.57                  
+## muDiff    124.417 124.575 123.71   93   -8.3886 258.70       0      95.6
+## sigma1    140.121 128.411 112.74   93   65.4551 226.73                  
+## sigma2    129.935 119.591 106.89   93   61.9211 209.86                  
+## sigmaDiff  10.186   8.799   6.15   93 -119.8951 136.72       0      56.7
+## nu         34.359  25.785   9.60   93    1.2540  83.75                  
+## log10nu     1.378   1.411   1.45   93    0.6475   2.05                  
+## effSz       0.964   0.953   1.01   93   -0.0715   2.02       0      95.6
 ##           ROPElow ROPEhigh %InROPE
 ## mu1                               
 ## mu2                               
-## muDiff        -20       20    4.41
+## muDiff        -20       20     4.4
 ## sigma1                            
 ## sigma2                            
 ## sigmaDiff                         
@@ -3898,24 +3898,24 @@ Wir führen einen Bayesian \(t\)-test auf Gleichheit der Mittelwerte der beiden 
 \end{verbatim}
 
 \begin{verbatim}
-## 1.043 sec elapsed
+## 1.111 sec elapsed
 \end{verbatim}
 
 \begin{verbatim}
 ##             mean median   mode HDI%  HDIlo  HDIup compVal %>compVal ROPElow
-## mu1        0.712  0.710  0.728   93 -0.516  1.988                          
-## mu2        2.303  2.301  2.323   93  0.877  3.715                          
-## muDiff    -1.591 -1.592 -1.634   93 -3.511  0.276       0      6.06    -1.8
-## sigma1     2.043  1.923  1.750   93  1.108  3.128                          
-## sigma2     2.312  2.178  1.933   93  1.271  3.501                          
-## sigmaDiff -0.269 -0.249 -0.203   93 -1.993  1.413       0     37.14        
-## nu        36.125 27.600 11.451   93  1.568 86.443                          
-## log10nu    1.412  1.441  1.521   93  0.734  2.074                          
-## effSz     -0.749 -0.745 -0.728   93 -1.625  0.147       0      6.06        
+## mu1        0.708  0.703  0.663   93 -0.530  1.993                          
+## mu2        2.304  2.298  2.286   93  0.871  3.736                          
+## muDiff    -1.596 -1.592 -1.488   93 -3.520  0.296       0      6.14    -1.8
+## sigma1     2.049  1.926  1.778   93  1.075  3.122                          
+## sigma2     2.314  2.177  1.947   93  1.258  3.514                          
+## sigmaDiff -0.265 -0.244 -0.205   93 -2.017  1.416       0     37.50        
+## nu        36.306 27.635 11.645   93  1.397 87.355                          
+## log10nu    1.413  1.441  1.480   93  0.718  2.060                          
+## effSz     -0.750 -0.744 -0.680   93 -1.639  0.132       0      6.14        
 ##           ROPEhigh %InROPE
 ## mu1                       
 ## mu2                       
-## muDiff         1.8    58.2
+## muDiff         1.8      58
 ## sigma1                    
 ## sigma2                    
 ## sigmaDiff                 
@@ -5662,7 +5662,8 @@ Let's jump right in and use our example from the previous chapter where we perfo
   \(H_1: \mu_1 \ne \mu_2\). The group means are different.
 \item
   \(p\)-value \(= 0.04634\). In the classical framework,
-  this would be considered ``significant'' at the \(\alpha = 0.05\) level
+  this would be considered ``significant'' at the \(\alpha = 0.07\) level,
+  which matches the 93\% confidence interval,
   and one would reject the null hypothesis and accept the alternative hypothesis.
   \textbf{In the Bayesian framework, we abstained from making a decision}.
 \item
@@ -5750,13 +5751,22 @@ Let's jump right in and use our example from the previous chapter where we perfo
 ## [1] 0.04633225
 \end{verbatim}
 
-The plot shows the \(t\)-distribution. Marked in red are the areas where the test statistic
+The plot shows the \(t\)-distribution (under \(H_0\)). Marked in red are the areas where the test statistic
 takes the value we observed or ``more extreme'' values. With ``more extreme'' we mean values that are
 further away from 0 in both directions since we conducted a two-sided test. The area under the curve
 is the \(p\)-value. As you can see, the \(p\)-value is the sum of the two red areas and matches the output
 of the \(t\)-test function in R.
 
 Interesting: \href{https://github.com/jdegenfellner/ZHAW_Teaching/blob/main/Influence_of_outlieres_on_t-Test.R}{This R-file} demonstrates what one single outlier can do to a \(t\)-test.
+
+\begin{quote}
+\textbf{Try it yourself.} In the animation
+\href{https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/31_Ausreisser_im_t_Test_verschieben.html}{What one outlier does to a \(t\)-test}
+you can move one observation of a group and watch the difference of the means, its standard error,
+the \(t\) statistic and the \(p\)-value.
+If the value is moved far away, the difference of the means gets larger, and still the \(t\) statistic shrinks towards \(\pm 1\),
+because the standard deviation is inflated at the same rate.
+\end{quote}
 
 \subsection{\texorpdfstring{Paired \(t\)-test}{Paired t-test}}\label{paired-t-test}
 

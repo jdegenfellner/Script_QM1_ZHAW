@@ -1248,7 +1248,8 @@ with <span class="math inline">\(n_1 + n_2 - 2 = 14\)</span> degrees of freedom 
 <li><p><span class="math inline">\(H_0: \mu_1 = \mu_2\)</span>. The group means are equal.</p></li>
 <li><p><span class="math inline">\(H_1: \mu_1 \ne \mu_2\)</span>. The group means are different.</p></li>
 <li><p><span class="math inline">\(p\)</span>-value <span class="math inline">\(= 0.04634\)</span>. In the classical framework,
-this would be considered “significant” at the <span class="math inline">\(\alpha = 0.05\)</span> level
+this would be considered “significant” at the <span class="math inline">\(\alpha = 0.07\)</span> level,
+which matches the 93% confidence interval,
 and one would reject the null hypothesis and accept the alternative hypothesis.
 <strong>In the Bayesian framework, we abstained from making a decision</strong>.</p></li>
 <li><p>93% confidence interval for the difference in means is rather wide:
@@ -1316,12 +1317,20 @@ the <a href="https://en.wikipedia.org/wiki/Student%27s_t-test#Equal_or_unequal_s
 <div class="sourceCode" id="cb204"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb204-1"><a href="nhst.html#cb204-1" tabindex="-1"></a><span class="co"># p-value manually:</span></span>
 <span id="cb204-2"><a href="nhst.html#cb204-2" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span><span class="fl">2.1867</span>, df_t) <span class="sc">*</span> <span class="dv">2</span></span></code></pre></div>
 <pre><code>## [1] 0.04633225</code></pre>
-<p>The plot shows the <span class="math inline">\(t\)</span>-distribution. Marked in red are the areas where the test statistic
+<p>The plot shows the <span class="math inline">\(t\)</span>-distribution (under <span class="math inline">\(H_0\)</span>). Marked in red are the areas where the test statistic
 takes the value we observed or “more extreme” values. With “more extreme” we mean values that are
 further away from 0 in both directions since we conducted a two-sided test. The area under the curve
 is the <span class="math inline">\(p\)</span>-value. As you can see, the <span class="math inline">\(p\)</span>-value is the sum of the two red areas and matches the output
 of the <span class="math inline">\(t\)</span>-test function in R.</p>
 <p>Interesting: <a href="https://github.com/jdegenfellner/ZHAW_Teaching/blob/main/Influence_of_outlieres_on_t-Test.R">This R-file</a> demonstrates what one single outlier can do to a <span class="math inline">\(t\)</span>-test.</p>
+<blockquote>
+<p><strong>Try it yourself.</strong> In the animation
+<a href="https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/31_Ausreisser_im_t_Test_verschieben.html">What one outlier does to a <span class="math inline">\(t\)</span>-test</a>
+you can move one observation of a group and watch the difference of the means, its standard error,
+the <span class="math inline">\(t\)</span> statistic and the <span class="math inline">\(p\)</span>-value.
+If the value is moved far away, the difference of the means gets larger, and still the <span class="math inline">\(t\)</span> statistic shrinks towards <span class="math inline">\(\pm 1\)</span>,
+because the standard deviation is inflated at the same rate.</p>
+</blockquote>
 </div>
 <div id="paired-t-test" class="section level3 hasAnchor" number="4.4.3">
 <h3><span class="header-section-number">4.4.3</span> Paired <span class="math inline">\(t\)</span>-test<a href="nhst.html#paired-t-test" class="anchor-section" aria-label="Anchor link to header"></a></h3>

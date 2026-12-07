@@ -825,7 +825,8 @@ t.test(y1, y2, conf.level = 0.93)
 - $H_0: \mu_1 = \mu_2$. The group means are equal.
 - $H_1: \mu_1 \ne \mu_2$. The group means are different.
 - $p$-value $= 0.04634$. In the classical framework, 
-  this would be considered "significant" at the $\alpha = 0.05$ level 
+  this would be considered "significant" at the $\alpha = 0.07$ level, 
+  which matches the 93% confidence interval,
   and one would reject the null hypothesis and accept the alternative hypothesis.
   **In the Bayesian framework, we abstained from making a decision**.
 - 93% confidence interval for the difference in means is rather wide: 
@@ -899,13 +900,20 @@ ggplot(t_dist, aes(x = x, y = density)) +
 pt(-2.1867, df_t) * 2
 ```
 
-The plot shows the $t$-distribution. Marked in red are the areas where the test statistic 
+The plot shows the $t$-distribution (under $H_0$). Marked in red are the areas where the test statistic 
 takes the value we observed or "more extreme" values. With "more extreme" we mean values that are
 further away from 0 in both directions since we conducted a two-sided test. The area under the curve
 is the $p$-value. As you can see, the $p$-value is the sum of the two red areas and matches the output 
 of the $t$-test function in R.
 
 Interesting: [This R-file](https://github.com/jdegenfellner/ZHAW_Teaching/blob/main/Influence_of_outlieres_on_t-Test.R) demonstrates what one single outlier can do to a $t$-test.
+
+> **Try it yourself.** In the animation
+> [What one outlier does to a $t$-test](https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/31_Ausreisser_im_t_Test_verschieben.html)
+> you can move one observation of a group and watch the difference of the means, its standard error, 
+> the $t$ statistic and the $p$-value. 
+> If the value is moved far away, the difference of the means gets larger, and still the $t$ statistic shrinks towards $\pm 1$, 
+> because the standard deviation is inflated at the same rate.
 
 ### Paired $t$-test
 In the last case, we assume, that the two samples are *not* independent anymore. We could, for instance,

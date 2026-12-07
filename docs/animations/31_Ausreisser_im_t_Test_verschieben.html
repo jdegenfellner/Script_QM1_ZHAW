@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What one outlier does to a t-test</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232a78d6'/%3E%3Cpath d='M8 48c12 0 14-32 24-32s12 32 24 32' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ffffff; --card:#f6f7f9; --ink:#1f2933; --ink2:#52606d; --line:#cbd2d9;
+  --blue:#2a78d6; --blueFill:#cfdef5; --teal:#0f9d8a; --orange:#eb6834; --orangeFill:#fbd9cd;
+  --grey:#52606d; --greyFill:#e4e7eb; --accent:#2a78d6; --violet:#7c5cc4; --gold:#b7791f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181d; --card:#1c222a; --ink:#e6e9ee; --ink2:#a3adb8; --line:#3a4350;
+    --blue:#4a95f0; --blueFill:#1e3a60; --teal:#2ec4ae; --orange:#f08a5d; --orangeFill:#4a2a1e;
+    --grey:#a3adb8; --greyFill:#2a313b; --accent:#3987e5; --violet:#a78bfa; --gold:#e0b34f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:1.3rem;margin:0 0 4px}
+h2{font-size:1rem;margin:16px 0 6px}
+.lead{color:var(--ink2);margin:0 0 12px;max-width:95ch}
+code{font-size:.92em}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:10px 0}
+@media (max-width:900px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.controls{grid-template-columns:1fr}}
+.sl{background:var(--card);border-radius:12px;padding:8px 14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--ink2)}
+.sl output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.sl select{width:100%;font:inherit;font-size:.95rem;margin:5px 0 2px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sl small{display:block;color:var(--ink2);font-size:.78rem}
+.sl.or input[type=range]{accent-color:var(--orange)}
+.sl.or output{color:var(--orange)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:10px;font:inherit;font-size:.88rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:8px 14px}
+.card .k{font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.card .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.card .s{font-size:.8rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cV .v{color:var(--violet)} .cG .v{color:var(--gold)} .cB .v{color:var(--blue)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+svg text{font:12.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+svg .ax{stroke:var(--line);stroke-width:1}
+svg .tk{fill:var(--ink2);font-size:11.5px}
+svg .el{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#g0{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.freq{background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:.95rem;font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:.9rem;margin-top:10px;max-width:95ch}
+table.cmp{border-collapse:collapse;margin:8px 0 4px;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:5px 16px;text-align:right;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;padding-left:0}
+table.cmp th{font-weight:600;color:var(--ink2);font-size:.82rem}
+table.cmp td.mv{color:var(--orange);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--ink2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.legend i.ln{height:0;border-top:2.5px solid;border-radius:0}
+.legend i.ds{height:0;border-top:2.5px dashed;border-radius:0}
+.legend i.dt{width:9px;height:9px;border-radius:50%}
+.legend i.rg{width:10px;height:10px;border-radius:50%;border:2px dashed;background:none}
+.legend i.di{width:9px;height:9px;transform:rotate(45deg);border-radius:1px}
+</style>
+</head>
+<body>
+<main>
+<h1>What one outlier does to a t-test</h1>
+<p class="lead">Two groups are compared with a two-sample t-test (Welch test, the default of <code>t.test</code> in R). One observation of group 2 is drawn in orange. Move it with the slider or drag it in the plot, and watch the difference of the means, its standard error, the t statistic and the p-value. The start follows the R file linked in the script: 40 values per group with true means 0 and 1. In the R file, 100 is then added to one value of group 2.</p>
+
+<div class="controls">
+  <div class="sl"><label for="kind">Data</label>
+    <select id="kind">
+      <option value="sim1" selected>Simulated, true means 0 and 1</option>
+      <option value="sim0">Simulated, both true means 0</option>
+      <option value="script">Example of the script (y1, y2)</option>
+    </select>
+    <small id="kind_hint"></small></div>
+  <div class="sl"><label for="n">Values per group <output id="o_n"></output></label>
+    <input id="n" type="range" min="0" max="8" step="1" value="6">
+    <small id="n_hint"></small></div>
+  <div class="sl or"><label for="xv">Orange value <output id="o_x"></output></label>
+    <input id="xv" type="range" min="-120" max="120" step="0.1" value="0">
+    <small id="x_hint"></small></div>
+  <div class="sl"><label for="conf">Confidence level</label>
+    <select id="conf">
+      <option value="0.9">90%</option>
+      <option value="0.93">93%</option>
+      <option value="0.95" selected>95%</option>
+      <option value="0.99">99%</option>
+    </select>
+    <small>for the interval of the difference</small></div>
+</div>
+
+<div class="presets">
+  <button class="btn" id="borig">Original value</button>
+  <button class="btn" id="bfar">Add 100</button>
+  <button class="btn primary" id="bplay">Move it out and back</button>
+  <button class="btn" id="bnew">New samples</button>
+</div>
+
+<div class="freq" id="obs"></div>
+
+<div class="cards">
+  <div class="card cV"><div class="k">Difference of the means</div><div class="v" id="c_d">&ndash;</div><div class="s" id="c_d_s"></div></div>
+  <div class="card cG"><div class="k">Standard error of the difference</div><div class="v" id="c_se">&ndash;</div><div class="s" id="c_se_s"></div></div>
+  <div class="card cB"><div class="k">t statistic</div><div class="v" id="c_t">&ndash;</div><div class="s" id="c_t_s"></div></div>
+  <div class="card cB"><div class="k">p-value (two-sided)</div><div class="v" id="c_p">&ndash;</div><div class="s" id="c_p_s"></div></div>
+</div>
+
+<h2>The data</h2>
+<div class="legend" id="l0"></div>
+<svg id="g0" viewBox="0 0 960 282" role="img" aria-label="Dot plot of the two groups with the movable observation, the group means and the standard deviations"></svg>
+
+<h2>Every position of the orange value at a glance</h2>
+<div class="legend" id="l1"></div>
+<svg id="g1" viewBox="0 0 960 296" role="img" aria-label="Difference of the means, standard error, t statistic and p-value as functions of the position of the movable observation"></svg>
+<p class="note" id="n_lim"></p>
+
+<h2>Original data and data with the moved value</h2>
+<table class="cmp" id="tab"></table>
+
+<p class="note"><b>What happens.</b> The t statistic is the difference of the two means divided by its standard error. If the orange value is moved by an amount d, the mean of group 2 moves by d/n, where n is the number of values in the group. The same value also inflates the standard deviation of group 2. Far away from the rest of the data, the standard error grows by d/n as well. Numerator and denominator then grow at the same rate, and t approaches &minus;1 or +1, however far the value is moved. The left panel shows this: far out the two curves have the same slope, so their ratio gets closer and closer to 1.</p>
+<p class="note"><b>Why this matters.</b> At the start the two groups differ clearly. After adding 100 to one value of the group with the larger mean, the difference of the means is even larger, and still t is much closer to 0 and the p-value much larger. A single extreme value, for instance a typing error, can hide a difference that the rest of the data show clearly. Choose &ldquo;both true means 0&rdquo; to check the other direction: one extreme value alone does not produce a small p-value either, because it pulls t towards &minus;1 or +1.</p>
+<p class="note"><b>The median.</b> The table also lists the median of group 2. It hardly reacts to the orange value, while the mean and the standard deviation follow it without limit.</p>
+<p class="note">The difference is always mean of group 1 minus mean of group 2, as in <code>t.test(group1, group2)</code>. The diamonds mark the group means and the bars reach one standard deviation to each side. The hollow ring marks the original position of the orange value. While you drag the point the axis stays fixed. Push against the edge of the plot to widen it, or use the slider for large moves. The axis is fitted to the data again when you let go. &ldquo;New samples&rdquo; draws new data, and with the example of the script you start from the numbers of the two-sample t-test in the script.</p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const f = (v,d) => v.toFixed(d).replace('-','−');
+const NSZ=[5,8,10,15,20,30,40,60,100];
+const Y1=[-50,0,120,120,120,190,240,300], Y2=[-120,-120,-50,0,0,50,110,190];
+const W=960, H0=282, H1=296;
+const S={kind:'sim1', n:40, seed:20261207, g1:[], g2:[], oi:2, orig:0, x:0, scale:1, lo:-120, hi:120, conf:0.95, dir:1,
+         frozen:null, axis:null, timer:null, playing:false, base:null, curve:null, pan:null, curveSvg:'', pinf:0};
+
+// ---------- t distribution ----------
+function lgamma(x){
+  const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x, t=x+5.5; t-=(x+0.5)*Math.log(t); let s=1.000000000190015;
+  for(let j=0;j<6;j++) s+=c[j]/++y;
+  return -t+Math.log(2.5066282746310005*s/x);
+}
+function betacf(a,b,x){
+  const FP=1e-300; const qab=a+b, qap=a+1, qam=a-1; let c=1, d=1-qab*x/qap; if(Math.abs(d)<FP) d=FP; d=1/d; let h=d;
+  for(let m=1;m<=400;m++){
+    const m2=2*m; let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<FP) d=FP; c=1+aa/c; if(Math.abs(c)<FP) c=FP; d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<FP) d=FP; c=1+aa/c; if(Math.abs(c)<FP) c=FP; d=1/d; const del=d*c; h*=del;
+    if(Math.abs(del-1)<3e-15) break;
+  }
+  return h;
+}
+function ibeta(a,b,x){
+  if(x<=0) return 0; if(x>=1) return 1;
+  const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b;
+}
+// distribution function and quantile of the t distribution (df need not be an integer)
+function pt(t,df){ const p=0.5*ibeta(df/2,0.5,df/(df+t*t)); return t>0?1-p:p; }
+function qt(p,df){ let lo=-1, hi=1; while(pt(lo,df)>p) lo*=2; while(pt(hi,df)<p) hi*=2;
+  for(let i=0;i<90;i++){ const mid=(lo+hi)/2; if(pt(mid,df)<p) lo=mid; else hi=mid; } return (lo+hi)/2; }
+
+// ---------- data ----------
+function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+function normals(n,mean,r){ const out=[]; while(out.length<n){ let u=0; while(u===0) u=r(); const v=r(), m=Math.sqrt(-2*Math.log(u));
+  out.push(mean+m*Math.cos(2*Math.PI*v)); if(out.length<n) out.push(mean+m*Math.sin(2*Math.PI*v)); } return out; }
+function med(a){ const b=a.slice().sort((p,q)=>p-q), k=b.length>>1; return b.length%2?b[k]:(b[k-1]+b[k])/2; }
+const dv = () => S.scale>=100?0:2;   // decimals of single values
+const dm = () => S.scale>=100?1:3;   // decimals of means and standard deviations
+const clampX = v => Math.min(S.hi,Math.max(S.lo,v));
+const par = (v,d) => v<0 ? '('+f(v,d)+')' : f(v,d);
+function fp(p){ if(!(p>0)) return '0'; if(p>=0.0001) return p.toFixed(5);
+  let e=Math.floor(Math.log10(p)), m=p/Math.pow(10,e); if(m>=9.95){ m=1; e+=1; }
+  return m.toFixed(1)+' &times; 10<sup>&minus;'+(-e)+'</sup>'; }
+
+// Welch test for the data with the orange value at position x
+function stat(x){
+  const n1=S.n1, n2=S.n2, m2=(S.s2+x)/n2, v2=Math.max(0,(S.q2+x*x-n2*m2*m2)/(n2-1));
+  const a=S.v1/n1, b=v2/n2, se=Math.sqrt(a+b), d=S.m1-m2, t=d/se;
+  const df=(a+b)*(a+b)/(a*a/(n1-1)+b*b/(n2-1)), p=2*pt(-Math.abs(t),df);
+  return {x,m2,sd2:Math.sqrt(v2),d,se,t,df,p};
+}
+
+function build(){
+  stop();
+  S.kind=$('kind').value; const sim=S.kind!=='script';
+  if(sim){ S.n=NSZ[+$('n').value]; const r=rng(S.seed); S.g1=normals(S.n,0,r); S.g2=normals(S.n,S.kind==='sim1'?1:0,r); S.oi=2; S.scale=1; S.dir=1; }
+  else { S.g1=Y1.slice(); S.g2=Y2.slice(); S.n=8; S.oi=0; S.scale=100; S.dir=-1; }
+  $('n').disabled=!sim; $('bnew').disabled=!sim;
+  $('o_n').textContent=S.n;
+  $('n_hint').textContent=sim?'from 5 to 100':'fixed for this example';
+  $('kind_hint').textContent=S.kind==='sim1'?'group 1 from N(0, 1), group 2 from N(1, 1), as in the R file':S.kind==='sim0'?'both groups from N(0, 1)':'two groups of 8 values, 93% interval as in the script';
+  $('bfar').textContent=sim?'Add 100 (as in the R file)':'Subtract 10 000';
+  S.orig=S.g2[S.oi]; S.x=S.orig; S.lo=-120*S.scale; S.hi=120*S.scale;
+  const n1=S.g1.length; let s=0; for(const v of S.g1) s+=v; const m1=s/n1; let q=0; for(const v of S.g1) q+=(v-m1)*(v-m1);
+  S.n1=n1; S.m1=m1; S.v1=q/(n1-1);
+  let s2=0, q2=0; S.g2.forEach((v,i)=>{ if(i!==S.oi){ s2+=v; q2+=v*v; } }); S.s2=s2; S.q2=q2; S.n2=S.g2.length;
+  S.base=stat(S.orig); S.med0=med(S.g2);
+  const K=480, c=[]; for(let i=0;i<=K;i++) c.push(stat(S.lo+(S.hi-S.lo)*i/K)); S.curve=c;
+  S.pinf=2*pt(-1,S.n2-1);
+  const xs=$('xv'); xs.min=S.lo; xs.max=S.hi; xs.step=S.scale/10; xs.value=S.x;
+  $('x_hint').textContent='original value '+f(S.orig,dv())+', group 2';
+  $('n_lim').innerHTML=`For a value far away from the rest, t approaches &minus;1 (far to the right) or +1 (far to the left). With ${S.n2} values in group 2, the two-sided p-value then approaches ${f(S.pinf,3)}, the value for t = &plusmn;1 and ${S.n2-1} degrees of freedom. The dashed lines mark these limits.`;
+  buildCurves();
+  S.frozen=null;
+  render();
+}
+
+function setX(v){ S.x=clampX(v); $('xv').value=S.x; render(); }
+
+// ---------- plots ----------
+function niceStep(span,target){ const raw=span/target, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+const stepDec = st => Math.max(0,-Math.floor(Math.log10(st)+1e-9));
+const zero = (v,st) => Math.abs(v)<st*1e-6?0:v;
+
+function axis0(cur){
+  let lo=Infinity, hi=-Infinity; const put=v=>{ if(v<lo) lo=v; if(v>hi) hi=v; };
+  for(const v of S.g1) put(v); S.g2.forEach((v,i)=>put(i===S.oi?S.x:v));
+  put(S.orig); const sd1=Math.sqrt(S.v1); put(S.m1-sd1); put(S.m1+sd1); put(cur.m2-cur.sd2); put(cur.m2+cur.sd2);
+  const pad=(hi-lo)*0.1||1;
+  return mkAxis(lo-pad,hi+pad);
+}
+function mkAxis(lo,hi){ const L=84, R=W-26;
+  return {lo,hi,L,R,px:v=>L+(v-lo)/(hi-lo)*(R-L),inv:p=>lo+(Math.min(R,Math.max(L,p))-L)/(R-L)*(hi-lo)}; }
+const B1=84, B2=200, AY=242, YO=B2-9;
+
+function renderData(cur){
+  const ax=S.frozen||axis0(cur); S.axis=ax; const px=ax.px, r=3.6, cl=v=>Math.min(ax.R,Math.max(ax.L,px(v)));
+  let h=`<line class="ax" x1="${ax.L}" y1="${AY}" x2="${ax.R}" y2="${AY}"/>`;
+  const st=niceStep(ax.hi-ax.lo,9), dec=stepDec(st);
+  for(let v=Math.ceil(ax.lo/st)*st; v<=ax.hi+st*1e-6; v+=st){ const X=px(v).toFixed(1);
+    h+=`<line class="ax" x1="${X}" y1="${AY}" x2="${X}" y2="${AY+5}"/><text class="tk" x="${X}" y="${AY+19}" text-anchor="middle">${f(zero(v,st),dec)}</text>`; }
+  h+=`<text class="tk" x="${(ax.L+ax.R)/2}" y="${AY+35}" text-anchor="middle">value of the observations</text>`;
+  const rows=[{g:S.g1,B:B1,col:'var(--blue)',lab:'Group 1',m:S.m1,sd:Math.sqrt(S.v1),skip:-1},
+              {g:S.g2,B:B2,col:'var(--teal)',lab:'Group 2',m:cur.m2,sd:cur.sd2,skip:S.oi}];
+  // difference of the means
+  const xm1=cl(S.m1), xm2=cl(cur.m2), YD=116;
+  h+=`<line x1="${xm1.toFixed(1)}" y1="${B1+13}" x2="${xm1.toFixed(1)}" y2="${YD}" stroke="var(--violet)" stroke-width="1.2" stroke-dasharray="3 3"/>`
+    +`<line x1="${xm2.toFixed(1)}" y1="${YD}" x2="${xm2.toFixed(1)}" y2="${B2+13}" stroke="var(--violet)" stroke-width="1.2" stroke-dasharray="3 3"/>`
+    +`<line x1="${xm1.toFixed(1)}" y1="${YD}" x2="${xm2.toFixed(1)}" y2="${YD}" stroke="var(--violet)" stroke-width="3" stroke-linecap="round"/>`;
+  for(const row of rows){
+    h+=`<text x="10" y="${row.B-20}" font-weight="600">${row.lab}</text><text class="tk" x="10" y="${row.B-5}">n = ${row.g.length}</text>`;
+    h+=`<line class="ax" x1="${ax.L}" y1="${row.B}" x2="${ax.R}" y2="${row.B}"/>`;
+    const bins=new Map(), pts=[];
+    row.g.forEach((v,i)=>{ if(i===row.skip) return; const X=px(v); if(X<ax.L-1||X>ax.R+1) return; const b=Math.round(X/(2*r)), k=bins.get(b)||0; bins.set(b,k+1); pts.push([b,k]); });
+    let mx=1; bins.forEach(k=>{ if(k>mx) mx=k; }); const dy=Math.min(2*r,56/mx);
+    for(const [b,k] of pts) h+=`<circle cx="${(b*2*r).toFixed(1)}" cy="${(row.B-r-1-k*dy).toFixed(1)}" r="${r}" fill="${row.col}" fill-opacity="0.78"/>`;
+    const yb=row.B+13, xa=cl(row.m-row.sd), xb=cl(row.m+row.sd), xm=px(row.m);
+    h+=`<line x1="${xa.toFixed(1)}" y1="${yb}" x2="${xb.toFixed(1)}" y2="${yb}" stroke="${row.col}" stroke-width="3" stroke-linecap="round"/>`;
+    if(xm>=ax.L-1&&xm<=ax.R+1) h+=`<path d="M${xm.toFixed(1)} ${yb-7}l6 7l-6 7l-6 -7Z" fill="${row.col}" stroke="var(--bg)" stroke-width="1.5"/>`;
+  }
+  const xo=px(S.orig), xc=cl(S.x);
+  if(xo>=ax.L-1&&xo<=ax.R+1) h+=`<circle cx="${xo.toFixed(1)}" cy="${YO}" r="6.5" fill="none" stroke="var(--orange)" stroke-width="1.8" stroke-dasharray="3 2.5"/>`;
+  h+=`<circle cx="${xc.toFixed(1)}" cy="${YO}" r="20" fill="transparent" style="cursor:grab"/>`
+    +`<circle cx="${xc.toFixed(1)}" cy="${YO}" r="7.5" fill="var(--orange)" stroke="var(--bg)" stroke-width="2" style="cursor:grab"/>`
+    +`<text class="el" x="${Math.min(ax.R-24,Math.max(ax.L+24,xc)).toFixed(1)}" y="${YO-14}" text-anchor="middle" font-weight="700" style="fill:var(--orange)">${f(S.x,dv())}</text>`;
+  $('g0').innerHTML=h;
+}
+
+// static part of the three panels: axes and curves over the whole range of the slider
+function buildCurves(){
+  const c=S.curve, b=S.base; let dmax=0, tmin=-1, tmax=1;
+  for(const s of c){ dmax=Math.max(dmax,Math.abs(s.d),s.se); tmin=Math.min(tmin,s.t); tmax=Math.max(tmax,s.t); }
+  dmax=Math.max(dmax,Math.abs(b.d),b.se); tmin=Math.min(tmin,b.t); tmax=Math.max(tmax,b.t);
+  const pad=(tmax-tmin)*0.08;
+  S.pan=[
+    {x0:58,x1:306,lo:0,hi:dmax*1.06,title:'Difference (size) and standard error',ks:[[s=>Math.abs(s.d),'var(--violet)'],[s=>s.se,'var(--gold)']],refs:[]},
+    {x0:376,x1:624,lo:tmin-pad,hi:tmax+pad,title:'t statistic',ks:[[s=>s.t,'var(--blue)']],refs:[[1,'+1'],[-1,'−1'],[0,'']]},
+    {x0:694,x1:942,lo:0,hi:1,title:'p-value (two-sided)',ks:[[s=>s.p,'var(--blue)']],refs:[[S.pinf,f(S.pinf,2)]]}
+  ];
+  const T=40, B=246; let h='';
+  for(const pn of S.pan){
+    pn.T=T; pn.B=B; pn.X=v=>pn.x0+(v-S.lo)/(S.hi-S.lo)*(pn.x1-pn.x0); pn.Y=v=>B-(Math.min(pn.hi,Math.max(pn.lo,v))-pn.lo)/(pn.hi-pn.lo)*(B-T);
+    h+=`<text x="${pn.x0-44}" y="22" font-weight="600">${pn.title}</text>`;
+    h+=`<line class="ax" x1="${pn.x0}" y1="${T}" x2="${pn.x0}" y2="${B}"/><line class="ax" x1="${pn.x0}" y1="${B}" x2="${pn.x1}" y2="${B}"/>`;
+    const st=niceStep(pn.hi-pn.lo,4), dec=stepDec(st);
+    for(let v=Math.ceil(pn.lo/st-1e-9)*st; v<=pn.hi+st*1e-6; v+=st){ const y=pn.Y(v).toFixed(1);
+      h+=`<line class="ax" x1="${pn.x0-4}" y1="${y}" x2="${pn.x0}" y2="${y}"/><text class="tk" x="${pn.x0-7}" y="${+y+4}" text-anchor="end">${f(zero(v,st),dec)}</text>`; }
+    for(const v of [S.lo,S.lo/2,0,S.hi/2,S.hi]){ const x=pn.X(v).toFixed(1);
+      h+=`<line class="ax" x1="${x}" y1="${B}" x2="${x}" y2="${B+4}"/><text class="tk" x="${x}" y="${B+18}" text-anchor="middle">${f(v,0)}</text>`; }
+    h+=`<text class="tk" x="${(pn.x0+pn.x1)/2}" y="${B+35}" text-anchor="middle">position of the orange value</text>`;
+    for(const [v,l] of pn.refs){ if(v<pn.lo||v>pn.hi) continue; const y=pn.Y(v).toFixed(1);
+      h+=`<line x1="${pn.x0}" y1="${y}" x2="${pn.x1}" y2="${y}" stroke="var(--grey)" stroke-width="1" stroke-dasharray="${l?'5 4':'1 3'}" stroke-opacity="0.8"/>`;
+      if(l) h+=`<text class="tk el" x="${pn.x1-3}" y="${+y-4}" text-anchor="end">${l}</text>`; }
+    for(const [k,col] of pn.ks){ let d=''; c.forEach((s,i)=>{ d+=(i?'L':'M')+pn.X(s.x).toFixed(1)+' '+pn.Y(k(s)).toFixed(1); });
+      h+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>`; }
+  }
+  S.curveSvg=h;
+}
+function renderCurves(cur){
+  let h=S.curveSvg; const b=S.base;
+  for(const pn of S.pan){
+    const x=pn.X(S.x).toFixed(1), xo=pn.X(S.orig).toFixed(1);
+    h+=`<line x1="${x}" y1="${pn.T}" x2="${x}" y2="${pn.B}" stroke="var(--orange)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    for(const [k] of pn.ks){
+      h+=`<circle cx="${xo}" cy="${pn.Y(k(b)).toFixed(1)}" r="5.5" fill="none" stroke="var(--orange)" stroke-width="1.6" stroke-dasharray="3 2.5"/>`;
+      h+=`<circle cx="${x}" cy="${pn.Y(k(cur)).toFixed(1)}" r="5" fill="var(--orange)" stroke="var(--bg)" stroke-width="1.6"/>`;
+    }
+  }
+  $('g1').innerHTML=h;
+}
+
+function legendHtml(items){ return items.map(it=>{
+  const i=it.t==='line'?`<i class="ln" style="border-top-color:${it.c}"></i>`:it.t==='dash'?`<i class="ds" style="border-top-color:${it.c}"></i>`
+    :it.t==='ring'?`<i class="rg" style="border-color:${it.c}"></i>`:it.t==='dia'?`<i class="di" style="background:${it.c}"></i>`:`<i class="dt" style="background:${it.c}"></i>`;
+  return `<span>${i}${it.l}</span>`; }).join(''); }
+
+function render(){
+  const cur=stat(S.x), b=S.base, d=dm(), moved=Math.abs(S.x-S.orig)>S.scale*0.004;
+  $('o_x').textContent=f(S.x,dv());
+  $('c_d').textContent=f(cur.d,d);   $('c_d_s').textContent='original data: '+f(b.d,d);
+  $('c_se').textContent=f(cur.se,d); $('c_se_s').textContent='original data: '+f(b.se,d);
+  $('c_t').textContent=f(cur.t,3);   $('c_t_s').textContent='original data: '+f(b.t,3);
+  $('c_p').innerHTML=fp(cur.p);      $('c_p_s').innerHTML='original data: '+fp(b.p);
+  $('obs').innerHTML=`<b>t</b> = (mean of group 1 &minus; mean of group 2) / standard error = (${f(S.m1,d)} &minus; ${par(cur.m2,d)}) / ${f(cur.se,d)} = <b>${f(cur.t,3)}</b><br>`
+    +(moved?`Moving the orange value from ${f(S.orig,dv())} to ${f(S.x,dv())} changed the difference of the means from ${f(b.d,d)} to ${f(cur.d,d)} and its standard error from ${f(b.se,d)} to ${f(cur.se,d)}.`
+           :`The orange value is at its original position ${f(S.orig,dv())}. Move it and watch the two parts of the fraction.`);
+  renderData(cur); renderCurves(cur);
+  const g2=S.g2.slice(); g2[S.oi]=S.x; const q0=qt(1-(1-S.conf)/2,b.df), q1=qt(1-(1-S.conf)/2,cur.df), sd1=Math.sqrt(S.v1);
+  const rows=[
+    ['Orange value',f(S.orig,dv()),f(S.x,dv())],
+    ['Mean of group 1',f(S.m1,d),f(S.m1,d)],
+    ['Mean of group 2',f(b.m2,d),f(cur.m2,d)],
+    ['Median of group 2',f(S.med0,d),f(med(g2),d)],
+    ['Standard deviation of group 1',f(sd1,d),f(sd1,d)],
+    ['Standard deviation of group 2',f(b.sd2,d),f(cur.sd2,d)],
+    ['Difference of the means (group 1 &minus; group 2)',f(b.d,d),f(cur.d,d)],
+    ['Standard error of the difference',f(b.se,d),f(cur.se,d)],
+    ['t statistic',f(b.t,4),f(cur.t,4)],
+    ['Degrees of freedom (Welch)',f(b.df,3),f(cur.df,3)],
+    ['p-value (two-sided)',fp(b.p),fp(cur.p)],
+    [`${Math.round(S.conf*100)}% confidence interval for the difference`,f(b.d-q0*b.se,d+1)+' to '+f(b.d+q0*b.se,d+1),f(cur.d-q1*cur.se,d+1)+' to '+f(cur.d+q1*cur.se,d+1)]
+  ];
+  $('tab').innerHTML='<tr><th></th><th>original data</th><th>with the moved value</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="mv">${r[2]}</td></tr>`).join('');
+}
+
+// ---------- controls ----------
+function stop(){ if(S.timer) cancelAnimationFrame(S.timer); S.timer=null; if(S.playing){ S.playing=false; $('bplay').textContent='Move it out and back'; } }
+function play(){
+  if(S.playing){ stop(); return; }
+  S.playing=true; $('bplay').textContent='Stop';
+  const t0=performance.now(), T=10000, far=clampX(S.orig+S.dir*100*S.scale)-S.orig;
+  const step=now=>{ if(!S.playing) return; const u=Math.min(1,(now-t0)/T), w=u<0.5?u*2:(1-u)*2;
+    S.x=S.orig+far*w*w*w; $('xv').value=S.x; render();
+    if(u<1) S.timer=requestAnimationFrame(step); else stop(); };
+  S.timer=requestAnimationFrame(step);
+}
+$('kind').onchange=()=>{ $('conf').value=$('kind').value==='script'?'0.93':'0.95'; S.conf=+$('conf').value; build(); };
+$('n').oninput=build;
+$('xv').oninput=()=>{ stop(); S.x=clampX(+$('xv').value); render(); };
+$('conf').onchange=()=>{ S.conf=+$('conf').value; render(); };
+$('borig').onclick=()=>{ stop(); setX(S.orig); };
+$('bfar').onclick=()=>{ stop(); setX(S.orig+S.dir*100*S.scale); };
+$('bplay').onclick=play;
+$('bnew').onclick=()=>{ S.seed=Math.floor(Math.random()*4294967296); build(); };
+
+// drag the orange point in the plot of the data
+(function(){
+  const g=$('g0'); let on=false;
+  const sx=e=>{ const r=g.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H0/r.height]; };
+  g.onpointerdown=e=>{ const [x,y]=sx(e), ax=S.axis; if(!ax) return;
+    if(Math.abs(x-Math.min(ax.R,Math.max(ax.L,ax.px(S.x))))>22||Math.abs(y-YO)>26) return;
+    stop(); on=true; S.frozen=ax; try{ g.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); };
+  g.onpointermove=e=>{ if(!on) return; const x=sx(e)[0], ax=S.frozen;
+    if(x>ax.R||x<ax.L){ const span=ax.hi-ax.lo, room=0.05*(S.hi-S.lo);   // pushing against the edge widens the axis
+      S.frozen=mkAxis(x<ax.L?Math.max(S.lo-room,ax.lo-0.04*span):ax.lo, x>ax.R?Math.min(S.hi+room,ax.hi+0.04*span):ax.hi); }
+    setX(S.frozen.inv(x)); };
+  const end=()=>{ if(!on) return; on=false; S.frozen=null; render(); };
+  g.onpointerup=end; g.onpointercancel=end;
+})();
+
+$('l0').innerHTML=legendHtml([{t:'dot',c:'var(--blue)',l:'group 1'},{t:'dot',c:'var(--teal)',l:'group 2'},{t:'dot',c:'var(--orange)',l:'the value you can move (group 2)'},{t:'ring',c:'var(--orange)',l:'its original position'},{t:'dia',c:'var(--grey)',l:'group mean, bar: one standard deviation to each side'},{t:'line',c:'var(--violet)',l:'difference of the means'}]);
+$('l1').innerHTML=legendHtml([{t:'line',c:'var(--violet)',l:'size of the difference of the means'},{t:'line',c:'var(--gold)',l:'standard error of the difference'},{t:'line',c:'var(--blue)',l:'t statistic and p-value'},{t:'dash',c:'var(--grey)',l:'limit for a far-away value'},{t:'dot',c:'var(--orange)',l:'current position'},{t:'ring',c:'var(--orange)',l:'original data'}]);
+S.conf=+$('conf').value||0.95;
+build();
+</script>
+</body>
+</html>
