@@ -891,13 +891,6 @@ and the sum of four independent squared standard normals follows a <span class="
 <p>Here, <span class="math inline">\(p\)</span> is not known. We estimate it by the pooled proportion <span class="math inline">\(\hat{p}\)</span> from the same data,
 and this ties the four deviations together: <span class="math inline">\(\sum_{i=1}^4 n_i (\hat{p}_i - \hat{p}) = 0\)</span> always holds.
 As soon as three of the deviations are known, the fourth one is fixed. Three degrees of freedom remain.</p>
-<p>We can even say where the fourth degree of freedom goes. With <span class="math inline">\(N = \sum_{i=1}^4 n_i\)</span>,
-<span class="math display">\[\sum_{i=1}^4 n_i (\hat{p}_i - p)^2 = \sum_{i=1}^4 n_i (\hat{p}_i - \hat{p})^2 + N (\hat{p} - p)^2.\]</span>
-Divide both sides by <span class="math inline">\(p(1-p)\)</span>. The left-hand side is the sum with 4 degrees of freedom.
-The first term on the right is our test statistic with 3 degrees of freedom
-(except that the test uses the estimate <span class="math inline">\(\hat{p}(1-\hat{p})\)</span> in the denominator).
-The second term is the squared <span class="math inline">\(Z\)</span> statistic for the pooled proportion with 1 degree of freedom,
-exactly as in the <a href="nhst.html#one-sample-case">one sample case</a>. In short: <span class="math inline">\(4 = 3 + 1\)</span>.</p>
 <p>This is the same logic as the <span class="math inline">\(n-1\)</span> in the sample variance: for normally distributed data,
 <span class="math inline">\(\sum (x_i - \mu)^2/\sigma^2\)</span> has <span class="math inline">\(n\)</span> degrees of freedom, while <span class="math inline">\(\sum (x_i - \bar{x})^2/\sigma^2\)</span> has <span class="math inline">\(n-1\)</span>.</p>
 <blockquote>

@@ -3619,20 +3619,20 @@ We can do more:
 \end{Shaded}
 
 \begin{verbatim}
-##              mean  median    mode HDI%    HDIlo  HDIup compVal %>compVal
-## mu1       130.671 130.918 131.232   93   32.627 227.55                  
-## mu2         5.893   5.665   3.940   93  -82.027  97.60                  
-## muDiff    124.777 125.061 125.215   93   -5.486 260.14       0      95.6
-## sigma1    140.164 128.680 113.940   93   65.345 226.69                  
-## sigma2    128.925 119.056 104.817   93   61.334 207.02                  
-## sigmaDiff  11.239   9.334   6.203   93 -115.928 138.00       0      57.2
-## nu         34.336  25.559   9.590   93    1.181  84.20                  
-## log10nu     1.377   1.408   1.501   93    0.649   2.06                  
-## effSz       0.967   0.958   0.925   93   -0.079   2.00       0      95.6
+##              mean  median    mode HDI%     HDIlo  HDIup compVal %>compVal
+## mu1       130.942 130.779 128.693   93   35.1867 229.08                  
+## mu2         6.371   5.816   6.303   93  -83.5627  96.92                  
+## muDiff    124.571 124.776 126.480   93  -10.5101 257.88       0      95.4
+## sigma1    140.144 128.543 111.672   93   67.1493 227.75                  
+## sigma2    130.052 120.044 107.058   93   61.0189 208.84                  
+## sigmaDiff  10.092   8.254   6.374   93 -119.3348 134.72       0      56.1
+## nu         34.188  25.731  10.319   93    1.0454  82.94                  
+## log10nu     1.378   1.410   1.496   93    0.6749   2.07                  
+## effSz       0.963   0.953   0.934   93   -0.0809   2.02       0      95.4
 ##           ROPElow ROPEhigh %InROPE
 ## mu1                               
 ## mu2                               
-## muDiff        -20       20    4.53
+## muDiff        -20       20    4.49
 ## sigma1                            
 ## sigma2                            
 ## sigmaDiff                         
@@ -3898,24 +3898,24 @@ Wir führen einen Bayesian \(t\)-test auf Gleichheit der Mittelwerte der beiden 
 \end{verbatim}
 
 \begin{verbatim}
-## 1.111 sec elapsed
+## 1.046 sec elapsed
 \end{verbatim}
 
 \begin{verbatim}
 ##             mean median   mode HDI%  HDIlo  HDIup compVal %>compVal ROPElow
-## mu1        0.711  0.705  0.668   93 -0.543  1.992                          
-## mu2        2.297  2.295  2.264   93  0.889  3.726                          
-## muDiff    -1.587 -1.588 -1.648   93 -3.501  0.299       0      6.22    -1.8
-## sigma1     2.044  1.925  1.731   93  1.099  3.116                          
-## sigma2     2.306  2.170  1.920   93  1.265  3.496                          
-## sigmaDiff -0.262 -0.242 -0.188   93 -1.965  1.402       0     37.42        
-## nu        35.955 27.360 11.864   93  1.504 85.713                          
-## log10nu    1.409  1.437  1.502   93  0.718  2.063                          
-## effSz     -0.749 -0.743 -0.727   93 -1.638  0.144       0      6.22        
+## mu1        0.710  0.704  0.654   93 -0.539  1.975                          
+## mu2        2.299  2.301  2.347   93  0.869  3.726                          
+## muDiff    -1.590 -1.595 -1.654   93 -3.460  0.365       0      6.33    -1.8
+## sigma1     2.043  1.922  1.760   93  1.103  3.124                          
+## sigma2     2.312  2.175  1.972   93  1.247  3.489                          
+## sigmaDiff -0.269 -0.247 -0.198   93 -1.950  1.455       0     37.20        
+## nu        36.060 27.434 11.975   93  1.508 86.249                          
+## log10nu    1.411  1.438  1.466   93  0.719  2.061                          
+## effSz     -0.750 -0.746 -0.732   93 -1.650  0.146       0      6.33        
 ##           ROPEhigh %InROPE
 ## mu1                       
 ## mu2                       
-## muDiff         1.8    58.4
+## muDiff         1.8    58.1
 ## sigma1                    
 ## sigma2                    
 ## sigmaDiff                 
@@ -5065,14 +5065,6 @@ and the sum of four independent squared standard normals follows a \(\chi^2\) di
 Here, \(p\) is not known. We estimate it by the pooled proportion \(\hat{p}\) from the same data,
 and this ties the four deviations together: \(\sum_{i=1}^4 n_i (\hat{p}_i - \hat{p}) = 0\) always holds.
 As soon as three of the deviations are known, the fourth one is fixed. Three degrees of freedom remain.
-
-We can even say where the fourth degree of freedom goes. With \(N = \sum_{i=1}^4 n_i\),
-\[\sum_{i=1}^4 n_i (\hat{p}_i - p)^2 = \sum_{i=1}^4 n_i (\hat{p}_i - \hat{p})^2 + N (\hat{p} - p)^2.\]
-Divide both sides by \(p(1-p)\). The left-hand side is the sum with 4 degrees of freedom.
-The first term on the right is our test statistic with 3 degrees of freedom
-(except that the test uses the estimate \(\hat{p}(1-\hat{p})\) in the denominator).
-The second term is the squared \(Z\) statistic for the pooled proportion with 1 degree of freedom,
-exactly as in the \hyperref[one-sample-case]{one sample case}. In short: \(4 = 3 + 1\).
 
 This is the same logic as the \(n-1\) in the sample variance: for normally distributed data,
 \(\sum (x_i - \mu)^2/\sigma^2\) has \(n\) degrees of freedom, while \(\sum (x_i - \bar{x})^2/\sigma^2\) has \(n-1\).

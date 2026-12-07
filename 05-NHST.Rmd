@@ -518,14 +518,6 @@ Here, $p$ is not known. We estimate it by the pooled proportion $\hat{p}$ from t
 and this ties the four deviations together: $\sum_{i=1}^4 n_i (\hat{p}_i - \hat{p}) = 0$ always holds. 
 As soon as three of the deviations are known, the fourth one is fixed. Three degrees of freedom remain.
 
-We can even say where the fourth degree of freedom goes. With $N = \sum_{i=1}^4 n_i$,
-$$\sum_{i=1}^4 n_i (\hat{p}_i - p)^2 = \sum_{i=1}^4 n_i (\hat{p}_i - \hat{p})^2 + N (\hat{p} - p)^2.$$
-Divide both sides by $p(1-p)$. The left-hand side is the sum with 4 degrees of freedom. 
-The first term on the right is our test statistic with 3 degrees of freedom 
-(except that the test uses the estimate $\hat{p}(1-\hat{p})$ in the denominator). 
-The second term is the squared $Z$ statistic for the pooled proportion with 1 degree of freedom, 
-exactly as in the [one sample case](#one-sample-case). In short: $4 = 3 + 1$.
-
 This is the same logic as the $n-1$ in the sample variance: for normally distributed data, 
 $\sum (x_i - \mu)^2/\sigma^2$ has $n$ degrees of freedom, while $\sum (x_i - \bar{x})^2/\sigma^2$ has $n-1$.
 
