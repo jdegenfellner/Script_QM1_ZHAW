@@ -23,7 +23,7 @@
 <meta name="author" content="Jürgen Degenfellner" />
 
 
-<meta name="date" content="2026-11-28" />
+<meta name="date" content="2026-12-07" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -761,6 +761,14 @@ can be more certain about the true proportion with increasing sample size.</p>
 the resulting test statistic is (approximately) distributed according to a standard normal distribution:</p>
 <p><span class="math display">\[Z = \frac{\hat{p} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}} \sim N(0, 1).\]</span></p>
 <p>This value squared gives us the value of the test statistic <strong>without continuity correction</strong> above: <span class="math inline">\(0.36\)</span> (with the correction, R reports <span class="math inline">\(0.25\)</span>).</p>
+<blockquote>
+<p><strong>Try it yourself.</strong> In the animation
+<a href="https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/28_Teststatistik_Proportionstest_simulieren.html">Simulating the squared test statistic <span class="math inline">\(X^2 = Z^2\)</span></a>
+the coin is flipped <span class="math inline">\(n\)</span> times again and again, and <span class="math inline">\(X^2\)</span> is computed for every sample.
+The simulated values follow the <span class="math inline">\(\chi^2\)</span> distribution with 1 degree of freedom and not the ones with 2 or 3 degrees of freedom.
+You can also compare the share of simulated samples with <span class="math inline">\(X^2\)</span> at least as large as the observed <span class="math inline">\(0.36\)</span>
+with the <span class="math inline">\(p\)</span>-values of <code>prop.test</code> and <code>binom.test</code>.</p>
+</blockquote>
 <div id="or-the-same-with-binomial-test" class="section level4 hasAnchor" number="4.3.1.1">
 <h4><span class="header-section-number">4.3.1.1</span> Or the same with binomial test<a href="nhst.html#or-the-same-with-binomial-test" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p><span class="math inline">\(H_0: p = 0.5\)</span> The true but unknown proportion is <span class="math inline">\(0.5\)</span>.</p>

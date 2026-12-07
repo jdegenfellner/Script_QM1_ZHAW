@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulating the test statistic of the proportions test</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232a78d6'/%3E%3Cpath d='M32 12v14M32 26L16 46M32 26l16 20' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ffffff; --card:#f6f7f9; --ink:#1f2933; --ink2:#52606d; --line:#cbd2d9;
+  --blue:#2a78d6; --blueFill:#cfdef5; --teal:#0f9d8a; --orange:#eb6834; --orangeFill:#fbd9cd;
+  --grey:#52606d; --greyFill:#e4e7eb; --accent:#2a78d6; --violet:#7c5cc4; --gold:#b7791f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181d; --card:#1c222a; --ink:#e6e9ee; --ink2:#a3adb8; --line:#3a4350;
+    --blue:#4a95f0; --blueFill:#1e3a60; --teal:#2ec4ae; --orange:#f08a5d; --orangeFill:#4a2a1e;
+    --grey:#a3adb8; --greyFill:#2a313b; --accent:#3987e5; --violet:#a78bfa; --gold:#e0b34f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:1.3rem;margin:0 0 4px}
+h2{font-size:1rem;margin:16px 0 6px}
+.lead{color:var(--ink2);margin:0 0 12px;max-width:95ch}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:10px 0}
+@media (max-width:900px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.controls{grid-template-columns:1fr}}
+.sl{background:var(--card);border-radius:12px;padding:8px 14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--ink2)}
+.sl output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.sl small{display:block;color:var(--ink2);font-size:.78rem}
+.sl .chk{display:flex;justify-content:flex-start;align-items:center;gap:6px;font-size:.8rem;margin-top:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;align-items:center}
+.presets span{font-size:.88rem;color:var(--ink2)}
+.presets label{font-size:.88rem;display:flex;align-items:center;gap:6px;margin-left:6px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:10px;font:inherit;font-size:.88rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:8px 14px}
+.card .k{font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.card .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.card .s{font-size:.8rem;color:var(--ink2)}
+.cS .v{color:var(--orange)} .cE .v{color:var(--ink)} .cA .v{color:var(--teal)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+svg text{font:12.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+svg .ax{stroke:var(--line);stroke-width:1}
+svg .tk{fill:var(--ink2);font-size:11.5px}
+svg .el{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.freq{background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:.95rem;font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:.9rem;margin-top:10px;max-width:95ch}
+.warn{color:var(--orange);font-weight:600}
+table.cmp{border-collapse:collapse;margin:8px 0 4px;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:5px 16px;text-align:right;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;padding-left:0}
+table.cmp th{font-weight:600;color:var(--ink2);font-size:.82rem}
+table.cmp td.sim{color:var(--blue);font-weight:700}
+table.cmp td.d1{color:var(--teal);font-weight:700}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;font-size:1rem;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--ink2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.legend i.ln{height:0;border-top:2.5px solid;border-radius:0}
+.legend i.ds{height:0;border-top:2.5px dashed;border-radius:0}
+.legend i.dt{width:8px;height:8px;border-radius:50%}
+.legend i.tr{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--ink);border-radius:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Simulating the squared test statistic X&sup2; = Z&sup2; of the one-sample proportions test</h1>
+<p class="lead">The script computes Z = (p&#770; &minus; p<sub>0</sub>) / &radic;(p<sub>0</sub>(1 &minus; p<sub>0</sub>)/n) and X&sup2; = Z&sup2; by hand for 47 heads in 100 flips. Here the experiment is repeated many times. Each run flips the coin n times and records X&sup2;. The bars show how X&sup2; varies from sample to sample. If H<sub>0</sub> is true, X&sup2; should follow a &chi;&sup2; distribution with 1 degree of freedom, which is the distribution <code>prop.test</code> uses. The curves for 2 and 3 degrees of freedom are drawn for comparison.</p>
+
+<div class="controls">
+  <div class="sl"><label for="n">Flips per sample n <output id="o_n"></output></label>
+    <input id="n" type="range" min="5" max="1000" step="1" value="100"></div>
+  <div class="sl"><label for="p0">Null value p<sub>0</sub> <output id="o_p0"></output></label>
+    <input id="p0" type="range" min="0.05" max="0.95" step="0.01" value="0.5">
+    <small>H<sub>0</sub>: p = p<sub>0</sub></small></div>
+  <div class="sl"><label for="x">Observed successes <output id="o_x"></output></label>
+    <input id="x" type="range" min="0" max="100" step="1" value="47">
+    <small>The value the simulation is compared with</small></div>
+  <div class="sl"><label for="pt">True proportion <output id="o_pt"></output></label>
+    <input id="pt" type="range" min="0.05" max="0.95" step="0.01" value="0.5" disabled>
+    <label class="chk" for="h0"><input id="h0" type="checkbox" checked> H<sub>0</sub> is true (flips use p<sub>0</sub>)</label></div>
+</div>
+
+<div class="presets">
+  <button class="btn" id="b1">Draw 1 sample</button>
+  <button class="btn" id="b100">Draw 100</button>
+  <button class="btn" id="b10k">Draw 10 000</button>
+  <button class="btn primary" id="brun">Run</button>
+  <button class="btn" id="breset">Reset</button>
+  <label for="corr"><input id="corr" type="checkbox"> Continuity correction</label>
+</div>
+<div class="presets">
+  <span>Examples:</span>
+  <button class="btn" data-pre="100,0.5,47">Script: 47 of 100, p<sub>0</sub> = 0.5</button>
+  <button class="btn" data-pre="10,0.5,3">Small sample: 3 of 10</button>
+  <button class="btn" data-pre="30,0.1,6">Skewed: 6 of 30, p<sub>0</sub> = 0.1</button>
+  <button class="btn" data-pre="1000,0.5,470">Large sample: 470 of 1000</button>
+</div>
+
+<div class="freq" id="obs"></div>
+
+<div class="cards">
+  <div class="card"><div class="k">Samples drawn</div><div class="v" id="c_n">0</div><div class="s" id="c_last">No sample yet</div></div>
+  <div class="card cS"><div class="k">Simulated share</div><div class="v" id="c_sim">&ndash;</div><div class="s" id="c_sim_s">of samples with X&sup2; at least as large as observed</div></div>
+  <div class="card cE"><div class="k">Exact binomial</div><div class="v" id="c_ex">&ndash;</div><div class="s">the same probability under H<sub>0</sub>, without simulation</div></div>
+  <div class="card cA"><div class="k">&chi;&sup2;(1) approximation</div><div class="v" id="c_ap">&ndash;</div><div class="s" id="c_ap_s"></div></div>
+</div>
+
+<h2>Distribution of X&sup2; = Z&sup2;</h2>
+<div class="legend" id="l2"></div>
+<svg id="g2" viewBox="0 0 960 300" role="img" aria-label="Simulated distribution of X squared with the chi-squared densities with one, two and three degrees of freedom"></svg>
+<h2>Cumulative distribution of X&sup2;</h2>
+<div class="legend" id="l3"></div>
+<svg id="g3" viewBox="0 0 960 300" role="img" aria-label="Cumulative distribution of the simulated X squared with the chi-squared distributions with one, two and three degrees of freedom"></svg>
+<h2>Mean and variance of X&sup2;</h2>
+<table class="cmp" id="tab"></table>
+<p class="note">A &chi;&sup2; distribution with k degrees of freedom has mean k and variance 2k.</p>
+
+<details>
+<summary>Distribution of Z before squaring</summary>
+<div class="legend" id="l1"></div>
+<svg id="g1" viewBox="0 0 960 300" role="img" aria-label="Simulated distribution of Z with the standard normal curve"></svg>
+</details>
+
+<p class="note" id="n_h1" hidden><span class="warn">The flips are generated with a true proportion different from p<sub>0</sub>.</span> The statistic is still computed with p<sub>0</sub>, so its distribution moves away from the reference curves, and the simulated share no longer estimates the p-value.</p>
+<p class="note"><b>Comparing the degrees of freedom.</b> The &chi;&sup2;(1) density rises steeply towards zero, because small values of |Z| are the most frequent and squaring moves them even closer to zero. With 2 degrees of freedom the density starts at 0.5, with 3 it starts at zero and has its peak at 1. In the cumulative plot the simulated steps follow the curve for 1 degree of freedom and lie far above the other two. The steps come from the count being discrete, they get finer with larger n.</p>
+<p class="note">With n flips the statistic can take only n + 1 different values, so its distribution consists of bars. For Z each bar is as wide as the distance between two neighbouring values, and its area equals the share of samples. Squaring carries these bars over to the X&sup2; scale, where they become narrow near zero and wide in the tail. Bars higher than the plot are cut off at the top. The small triangle on the axis marks the latest sample. At the start every sample adds one block of fixed size, so the picture fills up. Once enough samples are there (50 or more, depending on n), the bars are rescaled to a total area of 1.</p>
+<p class="note">The orange bars are the samples whose deviation |x &minus; n&middot;p<sub>0</sub>| is at least as large as the observed one. Their share is the simulated p-value when H<sub>0</sub> is true. The exact binomial value is what this share converges to. For p<sub>0</sub> = 0.5 it equals the p-value of <code>binom.test</code>. The &chi;&sup2;(1) value is the area under the smooth curve to the right of the observed X&sup2;, as reported by <code>prop.test</code>.</p>
+<p class="note">The continuity correction does not change the simulated samples. It evaluates the smooth curve at the inner edge of the observed bar instead of its centre (dashed line), which usually brings the approximation closer to the exact value.</p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const S = {n:100, p0:0.5, x:47, pt:0.5, h0:true, corr:false, counts:null, N:0, last:null, running:false, timer:null};
+
+// ---------- numerics ----------
+function lgamma(z){
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);
+  z-=1; let a=c[0]; for(let i=1;i<9;i++) a+=c[i]/(z+i);
+  const t=z+7.5; return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a);
+}
+function binomPmf(n,p){
+  const a=new Float64Array(n+1), lp=Math.log(p), lq=Math.log(1-p), ln=lgamma(n+1);
+  let s=0;
+  for(let k=0;k<=n;k++){ a[k]=Math.exp(ln-lgamma(k+1)-lgamma(n-k+1)+k*lp+(n-k)*lq); s+=a[k]; }
+  for(let k=0;k<=n;k++) a[k]/=s;
+  return a;
+}
+function erfc(x){
+  const z=Math.abs(x), t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;
+}
+const pchisq1upper = x => erfc(Math.sqrt(Math.max(x,0)/2));
+const dnorm = z => Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+const dchisq1 = x => Math.exp(-x/2)/Math.sqrt(2*Math.PI*x);
+const dchisq2 = x => 0.5*Math.exp(-x/2);
+const dchisq3 = x => Math.sqrt(x)*Math.exp(-x/2)/Math.sqrt(2*Math.PI);
+const pchisq1 = x => 1-erfc(Math.sqrt(x/2));
+const pchisq2 = x => 1-Math.exp(-x/2);
+const pchisq3 = x => pchisq1(x)-Math.sqrt(2*x/Math.PI)*Math.exp(-x/2);
+
+// ---------- model ----------
+function rebuild(){
+  S.n=+$('n').value; S.p0=+$('p0').value; S.h0=$('h0').checked;
+  if(S.h0) $('pt').value=S.p0;
+  S.pt=+$('pt').value; $('pt').disabled=S.h0;
+  S.sd=Math.sqrt(S.n*S.p0*(1-S.p0)); S.dz=1/S.sd;
+  S.pmf0=binomPmf(S.n,S.p0);
+  S.pmfT=(S.pt===S.p0)?S.pmf0:binomPmf(S.n,S.pt);
+  S.cdf=new Float64Array(S.n+1); let c=0;
+  for(let k=0;k<=S.n;k++){ c+=S.pmfT[k]; S.cdf[k]=c; }
+  S.cdf[S.n]=1;
+  const xs=$('x'); xs.max=S.n; if(+xs.value>S.n) xs.value=S.n;
+  reset();
+}
+function reset(){ stop(); S.counts=new Float64Array(S.n+1); S.N=0; S.last=null; render(); }
+function draw(m){
+  const cdf=S.cdf, n=S.n; let k=0;
+  for(let i=0;i<m;i++){
+    const u=Math.random(); let lo=0, hi=n;
+    while(lo<hi){ const mid=(lo+hi)>>1; if(cdf[mid]>=u) hi=mid; else lo=mid+1; }
+    k=lo; S.counts[k]++;
+  }
+  S.N+=m; S.last=k;
+}
+const zOf = k => (k-S.n*S.p0)/S.sd;
+function stats(k){
+  const dev=Math.abs(k-S.n*S.p0), z=zOf(k), yates=Math.min(0.5,dev), zc=(dev-yates)/S.sd;
+  return {z:z, x2:z*z, zc:zc, x2c:zc*zc, dev:dev};
+}
+
+// ---------- drawing ----------
+const W=960,H=300,L=52,R=14,T=14,B=40, PW=W-L-R, PH=H-T-B;
+const f = (v,d) => v.toFixed(d).replace('-','−');
+function legendHtml(items){
+  return items.map(it=>{
+    const sw = it.t==='rect' ? `<i style="background:${it.c}"></i>` : it.t==='dot' ? `<i class="dt" style="background:${it.c}"></i>` : it.t==='tri' ? '<i class="tr"></i>' : it.t==='none' ? '' : `<i class="${it.d?'ds':'ln'}" style="border-top-color:${it.c}"></i>`;
+    return `<span>${sw}${it.l}</span>`;
+  }).join('');
+}
+const anchorFor=(X,prefer)=>{ const w=150; if(prefer==='end') return X-6-w>=L?'end':'start'; return X+6+w<=W-R?'start':'end'; };
+function axes(sx,sy,xt,yt,xl,yl,yfmt){
+  let s=`<line class="ax" x1="${L}" x2="${W-R}" y1="${T+PH}" y2="${T+PH}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${T+PH}"/>`;
+  for(const v of xt) s+=`<line class="ax" x1="${sx(v)}" x2="${sx(v)}" y1="${T+PH}" y2="${T+PH+5}"/><text class="tk" x="${sx(v)}" y="${T+PH+18}" text-anchor="middle">${f(v,0)}</text>`;
+  for(const v of yt) s+=`<line class="ax" x1="${L-5}" x2="${L}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tk" x="${L-8}" y="${sy(v)+4}" text-anchor="end">${v.toFixed(yfmt)}</text>`;
+  s+=`<text x="${L+PW/2}" y="${H-6}" text-anchor="middle">${xl}</text>`;
+  s+=`<text transform="translate(14 ${T+PH/2}) rotate(-90)" text-anchor="middle">${yl}</text>`;
+  return s;
+}
+function niceTicks(max){ const step=max<=0.5?0.1:max<=1?0.2:max<=2?0.4:max<=4?1:2; const a=[]; for(let v=0;v<=max+1e-9;v+=step) a.push(+v.toFixed(2)); return a; }
+
+function render(){
+  const n=S.n, p0=S.p0, np0=n*p0; S.x=Math.min(+$('x').value,n); S.corr=$('corr').checked;
+  const o=stats(S.x), tail=k=>Math.abs(k-np0)>=o.dev-1e-9;
+  // outputs
+  $('o_n').textContent=n; $('o_p0').textContent=p0.toFixed(2); $('o_pt').textContent=S.pt.toFixed(2);
+  $('o_x').textContent=`${S.x} of ${n}`;
+  $('obs').innerHTML=`<b>Observed:</b> ${S.x} of ${n}, p&#770; = ${f(S.x/n,3)}, Z = ${f(o.z,3)}, X&sup2; = ${f(o.x2,3)}`+
+    (S.corr?`, with continuity correction X&sup2; = ${f(o.x2c,3)}`:'')+
+    (S.last===null?'':`<br><b>Latest sample:</b> ${S.last} of ${n}, p&#770; = ${f(S.last/n,3)}, Z = ${f(zOf(S.last),3)}, X&sup2; = ${f(zOf(S.last)**2,3)}`);
+  let simTail=0, exTail=0;
+  for(let k=0;k<=n;k++) if(tail(k)){ simTail+=S.counts[k]; exTail+=S.pmf0[k]; }
+  $('c_n').textContent=S.N.toLocaleString('en-US').replace(/,/g,' ');
+  $('c_last').textContent=S.N?`${simTail.toLocaleString('en-US').replace(/,/g,' ')} of them at least as extreme as observed`:'No sample yet';
+  $('c_sim').textContent=S.N?f(simTail/S.N,4):'–';
+  $('c_sim_s').innerHTML=S.h0?'of samples with X&sup2; at least as large as observed':`of samples generated with true p = ${S.pt.toFixed(2)}`;
+  $('c_ex').textContent=f(Math.min(exTail,1),4);
+  const x2use=S.corr?o.x2c:o.x2;
+  $('c_ap').textContent=f(pchisq1upper(x2use),4);
+  $('c_ap_s').innerHTML=`area right of X&sup2; = ${f(x2use,3)}, prop.test with correct = ${S.corr?'TRUE':'FALSE'}`;
+  $('n_h1').hidden=S.h0;
+
+  // ----- panel 1: Z -----
+  const zmin=-4.5, zmax=4.5, dz=S.dz;
+  const Nmin=Math.max(50,Math.ceil(10/dz)), Nd=Math.max(S.N,Nmin), building=S.N>0&&S.N<Nmin;
+  let maxEx=0; for(let k=0;k<=n;k++){ maxEx=Math.max(maxEx,S.pmf0[k]/dz,S.pmfT[k]/dz); }
+  const y1max=Math.max(0.45,1.25*maxEx);
+  const sx=z=>L+(z-zmin)/(zmax-zmin)*PW, sy=d=>T+PH-Math.min(d,y1max)/y1max*PH;
+  let g=axes(sx,sy,[-4,-3,-2,-1,0,1,2,3,4],niceTicks(y1max),'Z','density',1);
+  const bw=Math.max(sx(dz)-sx(0),1);
+  let dots='', linePts=[];
+  for(let k=0;k<=n;k++){
+    const z=zOf(k); if(z<zmin-dz||z>zmax+dz) continue;
+    const xl=Math.max(sx(z-dz/2),L), xr=Math.min(sx(z+dz/2),W-R); if(xr<=xl) continue;
+    if(S.N&&S.counts[k]>0){
+      const d=S.counts[k]/Nd/dz;
+      g+=`<rect x="${xl.toFixed(2)}" y="${sy(d).toFixed(2)}" width="${Math.max(xr-xl-(bw>4?1:0),0.8).toFixed(2)}" height="${(T+PH-sy(d)).toFixed(2)}" fill="${tail(k)?'var(--orange)':'var(--blue)'}" opacity="0.78"/>`;
+    }
+    if(z>=zmin&&z<=zmax){ const e=S.pmf0[k]/dz; linePts.push(`${sx(z).toFixed(2)},${sy(e).toFixed(2)}`); if(n<=150) dots+=`<circle cx="${sx(z).toFixed(2)}" cy="${sy(e).toFixed(2)}" r="2.6" fill="var(--ink)"/>`; }
+  }
+  let path=''; for(let i=0;i<=240;i++){ const z=zmin+i*(zmax-zmin)/240; path+=(i?'L':'M')+sx(z).toFixed(2)+' '+sy(dnorm(z)).toFixed(2); }
+  g+=`<path d="${path}" fill="none" stroke="var(--teal)" stroke-width="2.5"/>`;
+  if(n>150) g+=`<polyline points="${linePts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`; else g+=dots;
+  const zo=o.z, inRange=v=>v>=zmin&&v<=zmax;
+  if(inRange(zo)){ const X=sx(zo), a=anchorFor(X,zo<=0?'end':'start'); g+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${T+PH}" stroke="var(--ink)" stroke-width="1.6"/><text class="el" x="${X+(a==='end'?-6:6)}" y="${T+12}" text-anchor="${a}">observed Z = ${f(zo,2)}</text>`; }
+  else g+=`<text class="el" x="${zo<0?L+6:W-R-6}" y="${T+12}" text-anchor="${zo<0?'start':'end'}">${zo<0?'← ':''}observed Z = ${f(zo,2)} lies outside the plot${zo>0?' →':''}</text>`;
+  if(Math.abs(zo)>1e-9&&inRange(-zo)) g+=`<line x1="${sx(-zo)}" x2="${sx(-zo)}" y1="${T}" y2="${T+PH}" stroke="var(--ink)" stroke-width="1" opacity="0.45"/>`;
+  if(S.corr&&o.zc>0){ for(const s of [-1,1]) if(inRange(s*o.zc)) g+=`<line x1="${sx(s*o.zc)}" x2="${sx(s*o.zc)}" y1="${T}" y2="${T+PH}" stroke="var(--teal)" stroke-width="1.6" stroke-dasharray="6 5"/>`; }
+  const zl=S.last===null?null:zOf(S.last);
+  if(zl!==null&&inRange(zl)) g+=`<path d="M${sx(zl).toFixed(2)} ${T+PH+1}l-5 7h10z" fill="var(--ink)"/>`;
+  $('l1').innerHTML=legendHtml([{t:'rect',c:'var(--blue)',l:'simulated samples'},{t:'rect',c:'var(--orange)',l:'at least as extreme as observed'},{t:n<=150?'dot':'line',c:'var(--ink)',l:'exact binomial under H₀'},{t:'line',c:'var(--teal)',l:'standard normal'}].concat(S.corr?[{t:'line',c:'var(--teal)',d:1,l:'edge used with continuity correction'}]:[]).concat(S.last===null?[]:[{t:'tri',l:'latest sample'}]).concat(building?[{t:'none',l:`building up: ${S.N} of ${Nmin} samples, one block per sample`}]:[]));
+  $('g1').innerHTML=g;
+
+  // ----- panel 2: X^2 -----
+  const xmax=10, amax=Math.sqrt(xmax)+dz, y2max=1.2;
+  const sx2=x=>L+Math.min(x,xmax)/xmax*PW, sy2=d=>T+PH-Math.min(d,y2max)/y2max*PH;
+  // fold the Z bars onto |Z| and sweep
+  function folded(weightOf){
+    const ev=[];
+    for(let k=0;k<=n;k++){
+      const w=weightOf(k); if(!(w>0)) continue;
+      const z=zOf(k), l=z-dz/2, r=z+dz/2, d=w/dz, tl=tail(k)?1:0;
+      const add=(a,b)=>{ if(b>a&&a<amax){ ev.push([a,d,tl]); ev.push([Math.min(b,amax),-d,tl]); } };
+      if(l>=0) add(l,r); else if(r<=0) add(-r,-l); else { add(0,-l); add(0,r); }
+    }
+    ev.sort((a,b)=>a[0]-b[0]);
+    const segs=[]; let dt=0, dn=0, prev=0;
+    for(let i=0;i<ev.length;i++){
+      const a=ev[i][0];
+      if(a>prev+1e-12){ if(dt+dn>1e-12) segs.push([prev,a,Math.max(dn,0),Math.max(dt,0)]); prev=a; }
+      if(ev[i][2]) dt+=ev[i][1]; else dn+=ev[i][1];
+    }
+    return segs;
+  }
+  let h=axes(sx2,sy2,[0,1,2,3,4,5,6,7,8,9,10],[0,0.3,0.6,0.9,1.2],'X²','density',1);
+  let cut=false;
+  if(S.N){
+    for(const [a,b,dn,dt] of folded(k=>S.counts[k]/Nd)){
+      const xa=a*a, xb=b*b; if(xa>=xmax) continue;
+      const k2=1/(a+b), yn=dn*k2, yt=dt*k2, X0=sx2(xa), X1=sx2(xb), wd=Math.max(X1-X0,0.6);
+      if(yn+yt>y2max) cut=true;
+      if(yn>0) h+=`<rect x="${X0.toFixed(2)}" y="${sy2(yn).toFixed(2)}" width="${wd.toFixed(2)}" height="${(T+PH-sy2(yn)).toFixed(2)}" fill="var(--blue)" opacity="0.78"/>`;
+      if(yt>0){ const top=sy2(yn+yt), bot=sy2(yn); h+=`<rect x="${X0.toFixed(2)}" y="${top.toFixed(2)}" width="${wd.toFixed(2)}" height="${Math.max(bot-top,0).toFixed(2)}" fill="var(--orange)" opacity="0.78"/>`; }
+    }
+  }
+  // exact outline under H0
+  let ep='', lastX=null;
+  for(const [a,b,dn,dt] of folded(k=>S.pmf0[k])){
+    const xa=a*a, xb=Math.min(b*b,xmax); if(xa>=xmax) break;
+    const y=sy2((dn+dt)/(a+b));
+    ep+=(lastX===null?`M${sx2(xa).toFixed(2)} ${y.toFixed(2)}`:`L${sx2(xa).toFixed(2)} ${y.toFixed(2)}`)+`L${sx2(xb).toFixed(2)} ${y.toFixed(2)}`; lastX=xb;
+  }
+  if(ep) h+=`<path d="${ep}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  let lo=1e-6, hi=xmax; for(let i=0;i<60;i++){ const mid=(lo+hi)/2; if(dchisq1(mid)>y2max) lo=mid; else hi=mid; }
+  let cp=''; for(let i=0;i<=400;i++){ const x=hi+(xmax-hi)*Math.pow(i/400,2); cp+=(i?'L':'M')+sx2(x).toFixed(2)+' '+sy2(dchisq1(x)).toFixed(2); }
+  for(const [fn,col,da] of [[dchisq3,'var(--gold)','3 4'],[dchisq2,'var(--violet)','9 5']]){ let q=''; for(let i=0;i<=200;i++){ const x=i*xmax/200; q+=(i?'L':'M')+sx2(x).toFixed(2)+' '+sy2(fn(x)).toFixed(2); } h+=`<path d="${q}" fill="none" stroke="${col}" stroke-width="2.2" stroke-dasharray="${da}"/>`; }
+  h+=`<path d="${cp}" fill="none" stroke="var(--teal)" stroke-width="2.5"/>`;
+  if(o.x2<=xmax){ const X=sx2(o.x2), a=anchorFor(X,'start'); h+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${T+PH}" stroke="var(--ink)" stroke-width="1.6"/><text class="el" x="${X+(a==='end'?-6:6)}" y="${T+12}" text-anchor="${a}">observed X² = ${f(o.x2,2)}</text>`; }
+  else h+=`<text class="el" x="${W-R-6}" y="${T+12}" text-anchor="end">observed X² = ${f(o.x2,2)} lies outside the plot →</text>`;
+  if(S.corr&&o.x2c<=xmax) h+=`<line x1="${sx2(o.x2c)}" x2="${sx2(o.x2c)}" y1="${T}" y2="${T+PH}" stroke="var(--teal)" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+  if(zl!==null&&zl*zl<=xmax) h+=`<path d="M${sx2(zl*zl).toFixed(2)} ${T+PH+1}l-5 7h10z" fill="var(--ink)"/>`;
+  $('l2').innerHTML=legendHtml([{t:'rect',c:'var(--blue)',l:'simulated samples'},{t:'rect',c:'var(--orange)',l:'at least as extreme as observed'},{t:'line',c:'var(--ink)',l:'exact binomial under H₀'},{t:'line',c:'var(--teal)',l:'χ² with 1 degree of freedom'},{t:'line',c:'var(--violet)',d:1,l:'2 degrees of freedom'},{t:'line',c:'var(--gold)',d:1,l:'3 degrees of freedom'}].concat(S.corr?[{t:'line',c:'var(--teal)',d:1,l:'X² with continuity correction'}]:[]).concat(S.last===null?[]:[{t:'tri',l:'latest sample'}]).concat(cut?[{t:'none',l:'↑ bars above 1.2 are cut off'}]:[]).concat(building?[{t:'none',l:`building up: ${S.N} of ${Nmin} samples, one block per sample`}]:[]));
+  $('g2').innerHTML=h;
+
+  // ----- panel 3: cumulative distribution of X^2 -----
+  const sy3=v=>T+PH-Math.min(Math.max(v,0),1)*PH;
+  let c=axes(sx2,sy3,[0,1,2,3,4,5,6,7,8,9,10],[0,0.2,0.4,0.6,0.8,1],'X²','cumulative share',1);
+  const pts=[]; for(let k=0;k<=n;k++){ const z=zOf(k); pts.push([z*z,S.counts[k],S.pmf0[k]]); }
+  pts.sort((a,b)=>a[0]-b[0]);
+  const steps=j=>{ const tot=j===1?S.N:1; let d=`M${sx2(0).toFixed(2)} ${sy3(0).toFixed(2)}`, cum=0;
+    for(const q of pts){ if(q[0]>xmax) break; if(!(q[j]>0)) continue; const X=sx2(q[0]).toFixed(2); d+=`L${X} ${sy3(cum).toFixed(2)}`; cum+=q[j]/tot; d+=`L${X} ${sy3(cum).toFixed(2)}`; }
+    return d+`L${sx2(xmax).toFixed(2)} ${sy3(cum).toFixed(2)}`; };
+  for(const [fn,col,da,wd] of [[pchisq3,'var(--gold)','3 4',2.2],[pchisq2,'var(--violet)','9 5',2.2],[pchisq1,'var(--teal)','',2.5]]){ let q=''; for(let i=0;i<=300;i++){ const x=xmax*Math.pow(i/300,2); q+=(i?'L':'M')+sx2(x).toFixed(2)+' '+sy3(fn(x)).toFixed(2); } c+=`<path d="${q}" fill="none" stroke="${col}" stroke-width="${wd}"${da?` stroke-dasharray="${da}"`:''}/>`; }
+  if(S.N) c+=`<path d="${steps(1)}" fill="none" stroke="var(--blue)" stroke-width="3.2" stroke-linejoin="round" opacity="0.85"/>`;
+  c+=`<path d="${steps(2)}" fill="none" stroke="var(--ink)" stroke-width="1"/>`;
+  for(const [fn,col,lab] of [[pchisq1,'var(--teal)','χ²(1)'],[pchisq2,'var(--violet)','χ²(2)'],[pchisq3,'var(--gold)','χ²(3)']]) c+=`<text class="el" x="${sx2(3)+8}" y="${(sy3(fn(3))+16).toFixed(2)}" style="fill:${col};font-weight:650">${lab}</text>`;
+  if(o.x2<=xmax){ const X=sx2(o.x2), a=anchorFor(X,'start'); c+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${T+PH}" stroke="var(--ink)" stroke-width="1.6"/><text class="el" x="${X+(a==='end'?-6:6)}" y="${T+PH-8}" text-anchor="${a}">observed X² = ${f(o.x2,2)}</text>`; }
+  else c+=`<text class="el" x="${W-R-6}" y="${T+PH-8}" text-anchor="end">observed X² = ${f(o.x2,2)} lies outside the plot →</text>`;
+  if(zl!==null&&zl*zl<=xmax) c+=`<path d="M${sx2(zl*zl).toFixed(2)} ${T+PH+1}l-5 7h10z" fill="var(--ink)"/>`;
+  $('l3').innerHTML=legendHtml([{t:'line',c:'var(--blue)',l:'simulated samples'},{t:'line',c:'var(--ink)',l:'exact binomial under H₀'},{t:'line',c:'var(--teal)',l:'χ² with 1 degree of freedom'},{t:'line',c:'var(--violet)',d:1,l:'2 degrees of freedom'},{t:'line',c:'var(--gold)',d:1,l:'3 degrees of freedom'}]);
+  $('g3').innerHTML=c;
+
+  // ----- table: mean and variance of X^2 -----
+  let m1=0,m2=0,e1=0,e2=0;
+  for(const q of pts){ const w=S.N?q[1]/S.N:0; m1+=w*q[0]; m2+=w*q[0]*q[0]; e1+=q[2]*q[0]; e2+=q[2]*q[0]*q[0]; }
+  $('tab').innerHTML=`<tr><th></th><th>simulated</th><th>exact binomial under H₀</th><th>χ²(1)</th><th>χ²(2)</th><th>χ²(3)</th></tr>`+
+    `<tr><td>Mean of X²</td><td class="sim">${S.N?f(m1,3):'–'}</td><td>${f(e1,3)}</td><td class="d1">1</td><td>2</td><td>3</td></tr>`+
+    `<tr><td>Variance of X²</td><td class="sim">${S.N>1?f(m2-m1*m1,3):'–'}</td><td>${f(e2-e1*e1,3)}</td><td class="d1">2</td><td>4</td><td>6</td></tr>`;
+}
+
+// ---------- interaction ----------
+function stop(){ S.running=false; clearTimeout(S.timer); $('brun').textContent='Run'; }
+function tick(){
+  if(!S.running) return;
+  const m=S.N<30?1:S.N<300?10:S.N<5000?100:2500;
+  draw(m); render();
+  if(S.N>=1000000){ stop(); return; }
+  S.timer=setTimeout(tick,S.N<30?160:S.N<300?70:40);
+}
+$('brun').onclick=()=>{ if(S.running){ stop(); } else { S.running=true; $('brun').textContent='Pause'; tick(); } };
+$('b1').onclick=()=>{ stop(); draw(1); render(); };
+$('b100').onclick=()=>{ stop(); draw(100); render(); };
+$('b10k').onclick=()=>{ stop(); draw(10000); render(); };
+$('breset').onclick=reset;
+for(const id of ['p0','pt']) $(id).oninput=rebuild;
+$('n').oninput=()=>{ const nOld=S.n, nNew=+$('n').value, xs=$('x'), xNew=Math.round(+xs.value/nOld*nNew); xs.max=nNew; xs.value=xNew; rebuild(); };
+$('h0').onchange=rebuild;
+$('x').oninput=render; $('corr').onchange=render;
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{
+  const [n,p0,x]=b.dataset.pre.split(',').map(Number);
+  $('n').value=n; $('p0').value=p0; $('h0').checked=true; $('x').max=n; $('x').value=x; rebuild();
+});
+rebuild();
+</script>
+</body>
+</html>

@@ -129,7 +129,7 @@
 
 \title{Quantitative Methods 1, ZHAW}
 \author{Jürgen Degenfellner}
-\date{2026-11-28}
+\date{2026-12-07}
 
 \begin{document}
 \maketitle
@@ -3619,20 +3619,20 @@ We can do more:
 \end{Shaded}
 
 \begin{verbatim}
-##              mean  median   mode HDI%     HDIlo  HDIup compVal %>compVal
-## mu1       130.373 130.714 130.61   93   31.2818 225.04                  
-## mu2         6.095   5.699   5.05   93  -83.9925  96.77                  
-## muDiff    124.278 124.761 120.60   93  -10.1933 256.68       0      95.5
-## sigma1    139.440 128.608 114.31   93   65.4734 223.97                  
-## sigma2    129.736 119.593 106.79   93   61.6388 208.32                  
-## sigmaDiff   9.704   8.541   6.54   93 -116.3184 135.33       0      56.4
-## nu         34.555  26.013  10.68   93    1.2135  84.18                  
-## log10nu     1.383   1.415   1.51   93    0.6624   2.06                  
-## effSz       0.964   0.958   0.97   93   -0.0783   2.01       0      95.5
+##              mean  median    mode HDI%     HDIlo  HDIup compVal %>compVal
+## mu1       130.764 130.894 127.666   93   32.2484 225.51                  
+## mu2         5.916   5.668   4.924   93  -84.9639  95.00                  
+## muDiff    124.848 124.691 122.967   93   -7.1178 258.20       0      95.7
+## sigma1    140.232 128.606 117.290   93   65.9304 227.55                  
+## sigma2    130.079 119.665 103.784   93   61.5347 211.28                  
+## sigmaDiff  10.153   8.731  10.751   93 -118.9943 136.72       0      56.2
+## nu         34.312  25.732   9.737   93    1.0635  83.64                  
+## log10nu     1.377   1.410   1.498   93    0.6589   2.06                  
+## effSz       0.966   0.953   0.853   93   -0.0839   2.00       0      95.7
 ##           ROPElow ROPEhigh %InROPE
 ## mu1                               
 ## mu2                               
-## muDiff        -20       20    4.65
+## muDiff        -20       20    4.57
 ## sigma1                            
 ## sigma2                            
 ## sigmaDiff                         
@@ -3898,24 +3898,24 @@ Wir führen einen Bayesian \(t\)-test auf Gleichheit der Mittelwerte der beiden 
 \end{verbatim}
 
 \begin{verbatim}
-## 1.075 sec elapsed
+## 1.099 sec elapsed
 \end{verbatim}
 
 \begin{verbatim}
-##             mean median   mode HDI%  HDIlo HDIup compVal %>compVal ROPElow
-## mu1        0.713  0.708  0.704   93 -0.537  1.98                          
-## mu2        2.304  2.302  2.281   93  0.869  3.71                          
-## muDiff    -1.591 -1.590 -1.526   93 -3.548  0.26       0      6.06    -1.8
-## sigma1     2.044  1.921  1.739   93  1.108  3.15                          
-## sigma2     2.309  2.173  1.967   93  1.274  3.50                          
-## sigmaDiff -0.265 -0.247 -0.294   93 -1.960  1.44       0     37.38        
-## nu        35.976 27.341 11.905   93  1.453 86.29                          
-## log10nu    1.410  1.437  1.507   93  0.729  2.06                          
-## effSz     -0.751 -0.747 -0.792   93 -1.638  0.15       0      6.06        
+##             mean median   mode HDI%  HDIlo  HDIup compVal %>compVal ROPElow
+## mu1        0.712  0.710  0.695   93 -0.546  1.950                          
+## mu2        2.299  2.299  2.232   93  0.895  3.732                          
+## muDiff    -1.587 -1.589 -1.601   93 -3.515  0.289       0      6.31    -1.8
+## sigma1     2.034  1.920  1.751   93  1.100  3.073                          
+## sigma2     2.311  2.177  1.969   93  1.259  3.493                          
+## sigmaDiff -0.277 -0.253 -0.186   93 -1.983  1.355       0     36.83        
+## nu        36.135 27.738 11.361   93  1.519 85.717                          
+## log10nu    1.414  1.443  1.547   93  0.737  2.071                          
+## effSz     -0.750 -0.747 -0.739   93 -1.641  0.143       0      6.31        
 ##           ROPEhigh %InROPE
 ## mu1                       
 ## mu2                       
-## muDiff         1.8    58.1
+## muDiff         1.8    58.3
 ## sigma1                    
 ## sigma2                    
 ## sigmaDiff                 
@@ -4820,6 +4820,15 @@ the resulting test statistic is (approximately) distributed according to a stand
 \[Z = \frac{\hat{p} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}} \sim N(0, 1).\]
 
 This value squared gives us the value of the test statistic \textbf{without continuity correction} above: \(0.36\) (with the correction, R reports \(0.25\)).
+
+\begin{quote}
+\textbf{Try it yourself.} In the animation
+\href{https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/28_Teststatistik_Proportionstest_simulieren.html}{Simulating the squared test statistic \(X^2 = Z^2\)}
+the coin is flipped \(n\) times again and again, and \(X^2\) is computed for every sample.
+The simulated values follow the \(\chi^2\) distribution with 1 degree of freedom and not the ones with 2 or 3 degrees of freedom.
+You can also compare the share of simulated samples with \(X^2\) at least as large as the observed \(0.36\)
+with the \(p\)-values of \texttt{prop.test} and \texttt{binom.test}.
+\end{quote}
 
 \subsubsection{Or the same with binomial test}\label{or-the-same-with-binomial-test}
 

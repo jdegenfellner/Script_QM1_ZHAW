@@ -392,6 +392,13 @@ $$Z = \frac{\hat{p} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}} \sim N(0, 1).$$
 
 This value squared gives us the value of the test statistic **without continuity correction** above: $0.36$ (with the correction, R reports $0.25$).
 
+> **Try it yourself.** In the animation
+> [Simulating the squared test statistic $X^2 = Z^2$](https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/28_Teststatistik_Proportionstest_simulieren.html)
+> the coin is flipped $n$ times again and again, and $X^2$ is computed for every sample.
+> The simulated values follow the $\chi^2$ distribution with 1 degree of freedom and not the ones with 2 or 3 degrees of freedom.
+> You can also compare the share of simulated samples with $X^2$ at least as large as the observed $0.36$
+> with the $p$-values of `prop.test` and `binom.test`.
+
 #### Or the same with binomial test
 
 $H_0: p = 0.5$ The true but unknown proportion is $0.5$.
