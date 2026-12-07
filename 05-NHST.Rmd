@@ -991,7 +991,7 @@ We continue to believe in $H_0$.
 ## Correlation test
 
 In the chapter about descriptive statistics, we calculated the (Pearson) correlation coefficient 
-to measure the strength of the **linear** relationship between two variables.
+to measure the strength (and direction) of the **linear** relationship between two variables.
 
 Often, the null hypothesis for the correlation coefficient is that there is no correlation between 
 the two variables ($\rho=0$). One could argue that this is a rather baseless assumption. In reality,
