@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulating the test statistic for several proportions</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232a78d6'/%3E%3Cpath d='M32 12v14M32 26L16 46M32 26l16 20' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ffffff; --card:#f6f7f9; --ink:#1f2933; --ink2:#52606d; --line:#cbd2d9;
+  --blue:#2a78d6; --blueFill:#cfdef5; --teal:#0f9d8a; --orange:#eb6834; --orangeFill:#fbd9cd;
+  --grey:#52606d; --greyFill:#e4e7eb; --accent:#2a78d6; --violet:#7c5cc4; --gold:#b7791f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181d; --card:#1c222a; --ink:#e6e9ee; --ink2:#a3adb8; --line:#3a4350;
+    --blue:#4a95f0; --blueFill:#1e3a60; --teal:#2ec4ae; --orange:#f08a5d; --orangeFill:#4a2a1e;
+    --grey:#a3adb8; --greyFill:#2a313b; --accent:#3987e5; --violet:#a78bfa; --gold:#e0b34f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:1.3rem;margin:0 0 4px}
+h2{font-size:1rem;margin:16px 0 6px}
+.lead{color:var(--ink2);margin:0 0 12px;max-width:95ch}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:10px 0}
+@media (max-width:900px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.controls{grid-template-columns:1fr}}
+.sl{background:var(--card);border-radius:12px;padding:8px 14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--ink2)}
+.sl output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.sl small{display:block;color:var(--ink2);font-size:.78rem}
+.sl .chk{display:flex;justify-content:flex-start;align-items:center;gap:6px;font-size:.8rem;margin-top:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;align-items:center}
+.presets span{font-size:.88rem;color:var(--ink2)}
+.presets label{font-size:.88rem;display:flex;align-items:center;gap:6px;margin-left:6px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:10px;font:inherit;font-size:.88rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:8px 14px}
+.card .k{font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.card .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.card .s{font-size:.8rem;color:var(--ink2)}
+.cS .v{color:var(--orange)} .cE .v{color:var(--ink)} .cA .v{color:var(--teal)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+svg text{font:12.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+svg .ax{stroke:var(--line);stroke-width:1}
+svg .tk{fill:var(--ink2);font-size:11.5px}
+svg .el{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.freq{background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:.95rem;font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:.9rem;margin-top:10px;max-width:95ch}
+.warn{color:var(--orange);font-weight:600}
+table.cmp{border-collapse:collapse;margin:8px 0 4px;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:5px 16px;text-align:right;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;padding-left:0}
+table.cmp th{font-weight:600;color:var(--ink2);font-size:.82rem}
+table.cmp td.sim{color:var(--blue);font-weight:700}
+table.cmp td.d1{color:var(--teal);font-weight:700}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;font-size:1rem;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--ink2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.legend i.ln{height:0;border-top:2.5px solid;border-radius:0}
+.legend i.ds{height:0;border-top:2.5px dashed;border-radius:0}
+.legend i.dt{width:8px;height:8px;border-radius:50%}
+.legend i.tr{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--ink);border-radius:0}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:10px 0}
+@media (max-width:900px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grp .gh{display:flex;justify-content:space-between;font-size:.9rem;font-weight:650}
+.grp .gh output{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.grp label{align-items:center;margin-top:5px;font-size:.84rem}
+.grp input[type=number]{width:5.4em;font:inherit;font-size:.9rem;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+.controls.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){.controls.two{grid-template-columns:1fr}}
+.sl .chk{margin-top:6px}
+.legend i.dm{width:9px;height:9px;background:var(--ink);transform:rotate(45deg);border-radius:0}
+.legend i.dl{width:8px;height:8px;border-radius:50%;opacity:.35}
+</style>
+</head>
+<body>
+<main>
+<h1>Simulating the test statistic X&sup2; for four proportions</h1>
+<p class="lead">The script tests H<sub>0</sub>: p<sub>1</sub> = p<sub>2</sub> = p<sub>3</sub> = p<sub>4</sub> with <code>prop.test(smokers, patients)</code> and reports X&sup2; = 12.6 with 3 degrees of freedom. Here the study is repeated many times with H<sub>0</sub> true: every group is drawn with the same true proportion (the pooled value 0.937) and with the group sizes of the example. For every repetition X&sup2; is computed as in the script, with the pooled proportion estimated from that sample. The bars show how X&sup2; varies from sample to sample. It should follow a &chi;&sup2; distribution with 3 degrees of freedom. The curves for 2 and 4 degrees of freedom are drawn for comparison.</p>
+
+<div class="groups">
+  <div class="sl grp"><div class="gh">Group 1 <output id="o_g0"></output></div>
+    <label for="n0">Size n <input id="n0" type="number" min="2" max="2000" step="1" value="86"></label>
+    <label for="x0">Observed successes <input id="x0" type="number" min="0" max="86" step="1" value="83"></label></div>
+  <div class="sl grp"><div class="gh">Group 2 <output id="o_g1"></output></div>
+    <label for="n1">Size n <input id="n1" type="number" min="2" max="2000" step="1" value="93"></label>
+    <label for="x1">Observed successes <input id="x1" type="number" min="0" max="93" step="1" value="90"></label></div>
+  <div class="sl grp"><div class="gh">Group 3 <output id="o_g2"></output></div>
+    <label for="n2">Size n <input id="n2" type="number" min="2" max="2000" step="1" value="136"></label>
+    <label for="x2">Observed successes <input id="x2" type="number" min="0" max="136" step="1" value="129"></label></div>
+  <div class="sl grp"><div class="gh">Group 4 <output id="o_g3"></output></div>
+    <label for="n3">Size n <input id="n3" type="number" min="2" max="2000" step="1" value="82"></label>
+    <label for="x3">Observed successes <input id="x3" type="number" min="0" max="82" step="1" value="70"></label></div>
+</div>
+<div class="controls two">
+  <div class="sl"><label for="pc">True common proportion <output id="o_pc"></output></label>
+    <input id="pc" type="range" min="0.02" max="0.98" step="0.001" value="0.937" disabled>
+    <label class="chk" for="pooled"><input id="pooled" type="checkbox" checked> use the pooled observed proportion</label></div>
+  <div class="sl">
+    <label class="chk" for="h0"><input id="h0" type="checkbox" checked> H<sub>0</sub> is true (all groups are drawn with the common proportion)</label>
+    <label class="chk" for="known"><input id="known" type="checkbox"> Use the true common proportion in the formula instead of the pooled estimate</label></div>
+</div>
+
+<div class="presets">
+  <button class="btn" id="b1">Draw 1 sample</button>
+  <button class="btn" id="b100">Draw 100</button>
+  <button class="btn" id="b10k">Draw 10 000</button>
+  <button class="btn primary" id="brun">Run</button>
+  <button class="btn" id="breset">Reset</button>
+</div>
+<div class="presets">
+  <span>Examples:</span>
+  <button class="btn" data-pre="86,93,136,82|83,90,129,70">Script: smokers among patients</button>
+  <button class="btn" data-pre="50,50,50,50|22,25,28,31">Four groups of 50</button>
+  <button class="btn" data-pre="15,15,15,15|15,14,13,11">Small groups of 15</button>
+  <button class="btn" data-pre="500,500,500,500|468,470,475,455">Large groups of 500</button>
+</div>
+
+<div class="freq" id="obs"></div>
+
+<div class="cards">
+  <div class="card"><div class="k">Samples drawn</div><div class="v" id="c_n">0</div><div class="s" id="c_last">No sample yet</div></div>
+  <div class="card cS"><div class="k">Simulated share</div><div class="v" id="c_sim">&ndash;</div><div class="s" id="c_sim_s">of samples with X&sup2; at least as large as observed</div></div>
+  <div class="card cA"><div class="k" id="c_ap_k">&chi;&sup2;(3) approximation</div><div class="v" id="c_ap">&ndash;</div><div class="s" id="c_ap_s"></div></div>
+  <div class="card cE"><div class="k">Other degrees of freedom</div><div class="v" id="c_ot" style="font-size:1.15rem;line-height:1.7">&ndash;</div><div class="s">the same area under the comparison curves</div></div>
+</div>
+
+<h2>One repetition: the four groups</h2>
+<div class="legend" id="l0"></div>
+<svg id="g0" viewBox="0 0 960 200" role="img" aria-label="Proportions in the four groups: observed, true and simulated"></svg>
+
+<h2>Distribution of X&sup2;</h2>
+<div class="legend" id="l2"></div>
+<svg id="g2" viewBox="0 0 960 300" role="img" aria-label="Simulated distribution of X squared with the chi-squared densities with two, three and four degrees of freedom"></svg>
+
+<h2>Cumulative distribution of X&sup2;</h2>
+<div class="legend" id="l3"></div>
+<svg id="g3" viewBox="0 0 960 300" role="img" aria-label="Cumulative distribution of the simulated X squared with the chi-squared distributions with two, three and four degrees of freedom"></svg>
+
+<h2>Mean, variance and tail shares of X&sup2;</h2>
+<table class="cmp" id="tab"></table>
+<p class="note">A &chi;&sup2; distribution with k degrees of freedom has mean k and variance 2k.</p>
+
+<p class="note" id="n_h1" hidden><span class="warn">The groups are generated with different true proportions (the observed ones).</span> X&sup2; is then typically larger than under H<sub>0</sub>, its distribution moves away from the reference curve, and the simulated share no longer estimates the p-value.</p>
+<p class="note"><b>Why 3 and not 4 degrees of freedom.</b> X&sup2; is a sum of four squared standardised deviations, one per group. If the common proportion were known, each term would be close to a squared standard normal and the sum would have 4 degrees of freedom. The common proportion is estimated from the same data, however, and this ties the four deviations together: weighted by the group sizes they add up to zero. That costs one degree of freedom. The part that goes missing is the squared Z statistic of the pooled proportion, (p&#770; &minus; p)&sup2; / (p(1 &minus; p)/N) with N the total sample size, which has 1 degree of freedom by itself: the sum around the true proportion equals the sum around the pooled estimate plus this term, 4 = 3 + 1. Tick &ldquo;Use the true common proportion in the formula&rdquo; and the simulated distribution moves to the curve for 4 degrees of freedom.</p>
+<p class="note">The top plot shows what a repetition looks like. The teal line is the true proportion, the diamonds are the observed proportions of the example, the blue dot is the latest simulated sample and the pale dots are the 150 samples before it. The orange bars in the second plot are the samples with X&sup2; at least as large as the observed value. Their share is the simulated p-value when H<sub>0</sub> is true. The &chi;&sup2; value is the area under the curve to the right of the observed X&sup2;, which is what <code>prop.test</code> reports for 3 degrees of freedom.</p>
+<p class="note">The &chi;&sup2; distribution is an approximation. It gets worse when the groups are small or the proportion is close to 0 or 1, because then only few different tables can occur. The example &ldquo;Small groups of 15&rdquo; shows this. At the start every sample adds one block of fixed size, so the picture fills up. From 200 samples on the bars are rescaled to a total area of 1. The small triangle on the axis marks the latest sample.</p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const K=4, XMAX=20, FW=0.05, NF=400, CW=0.5, PER=10, MAXN=1000000, CLOUD=150, NMIN=200;
+const S={ns:[],xs:[],ps:[],cdfs:[],ntot:0,pc:0.5,pObs:0.5,obs:NaN,h0:true,known:false,dfRef:3,
+  vals:new Float64Array(MAXN),fine:new Float64Array(NF),N:0,undef:0,over:0,sum:0,sumsq:0,c3:0,c6:0,c9:0,tail:0,last:null,cloud:[],running:false,timer:null};
+
+// ---------- numerics ----------
+function lgamma(z){
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);
+  z-=1; let a=c[0]; for(let i=1;i<9;i++) a+=c[i]/(z+i);
+  const t=z+7.5; return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a);
+}
+function binomCdf(n,p){
+  const c=new Float64Array(n+1);
+  if(p<=0){ c.fill(1); return c; }
+  if(p>=1){ c[n]=1; return c; }
+  const lp=Math.log(p), lq=Math.log(1-p), ln=lgamma(n+1); let s=0;
+  for(let k=0;k<=n;k++){ s+=Math.exp(ln-lgamma(k+1)-lgamma(n-k+1)+k*lp+(n-k)*lq); c[k]=s; }
+  for(let k=0;k<=n;k++) c[k]/=s;
+  c[n]=1; return c;
+}
+function erfc(x){
+  const z=Math.abs(x), t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;
+}
+// chi-squared density and upper tail area for 1 to 4 degrees of freedom
+function dchi(x,k){
+  if(x<0) return 0;
+  const e=Math.exp(-x/2);
+  return k===1?e/Math.sqrt(2*Math.PI*x):k===2?0.5*e:k===3?Math.sqrt(x)*e/Math.sqrt(2*Math.PI):x*e/4;
+}
+function schi(x,k){
+  if(x<=0) return 1;
+  const e=Math.exp(-x/2);
+  return k===1?erfc(Math.sqrt(x/2)):k===2?e:k===3?erfc(Math.sqrt(x/2))+Math.sqrt(2*x/Math.PI)*e:e*(1+x/2);
+}
+
+// ---------- model ----------
+// X^2 as in the script: sum of squared standardised deviations of the group proportions from the common proportion
+function x2of(xs){
+  let sx=0; for(let i=0;i<K;i++) sx+=xs[i];
+  const ph=S.known?S.pc:sx/S.ntot;
+  if(!(ph>0&&ph<1)) return NaN;
+  let q=0; for(let i=0;i<K;i++){ const d=xs[i]-S.ns[i]*ph; q+=d*d/S.ns[i]; }
+  return q/(ph*(1-ph));
+}
+function ival(id,lo,hi,def){ let v=Math.round(+$(id).value); if(!isFinite(v)) v=def; v=Math.min(hi,Math.max(lo,v)); $(id).value=v; return v; }
+function readObserved(){
+  for(let i=0;i<K;i++){ S.ns[i]=ival('n'+i,2,2000,50); $('x'+i).max=S.ns[i]; S.xs[i]=ival('x'+i,0,S.ns[i],Math.round(S.ns[i]/2)); }
+  S.ntot=S.ns.reduce((a,b)=>a+b,0); S.pObs=S.xs.reduce((a,b)=>a+b,0)/S.ntot;
+}
+function rebuild(){
+  readObserved();
+  S.h0=$('h0').checked; S.known=$('known').checked; S.dfRef=S.known?K:K-1;
+  const pooled=$('pooled').checked; $('pc').disabled=pooled;
+  if(pooled) $('pc').value=Math.min(0.98,Math.max(0.02,S.pObs)).toFixed(3);
+  S.pc=pooled?Math.min(0.999,Math.max(0.001,S.pObs)):+$('pc').value;
+  S.ps=S.ns.map((n,i)=>S.h0?S.pc:S.xs[i]/n);
+  S.cdfs=S.ns.map((n,i)=>binomCdf(n,S.ps[i]));
+  S.obs=x2of(S.xs);
+  reset();
+}
+function reset(){
+  stop(); S.fine.fill(0); S.N=0; S.undef=0; S.over=0; S.sum=0; S.sumsq=0; S.c3=0; S.c6=0; S.c9=0; S.tail=0; S.last=null; S.cloud=[];
+  render();
+}
+function draw(m){
+  for(let j=0;j<m&&S.N<MAXN;j++){
+    const xs=[0,0,0,0];
+    for(let i=0;i<K;i++){
+      const cdf=S.cdfs[i], u=Math.random(); let lo=0, hi=S.ns[i];
+      while(lo<hi){ const mid=(lo+hi)>>1; if(cdf[mid]>=u) hi=mid; else lo=mid+1; }
+      xs[i]=lo;
+    }
+    const v=x2of(xs);
+    S.last={xs:xs,v:v}; S.cloud.push(xs); if(S.cloud.length>CLOUD+1) S.cloud.shift();
+    if(!isFinite(v)){ S.undef++; continue; }
+    S.vals[S.N++]=v; S.sum+=v; S.sumsq+=v*v;
+    if(v>3) S.c3++; if(v>6) S.c6++; if(v>9) S.c9++;
+    if(v>=S.obs-1e-9) S.tail++;
+    const b=Math.floor(v/FW); if(b<NF) S.fine[b]++; else S.over++;
+  }
+}
+function retail(){ let t=0; const o=S.obs-1e-9; for(let i=0;i<S.N;i++) if(S.vals[i]>=o) t++; S.tail=t; }
+
+// ---------- drawing ----------
+const W=960,H=300,L=52,R=14,T=14,B=40, PW=W-L-R, PH=H-T-B;
+const f = (v,d) => v.toFixed(d).replace('-','−');
+const num = v => v.toLocaleString('en-US').replace(/,/g,' ');
+function legendHtml(items){
+  return items.map(it=>{
+    const sw = it.t==='rect' ? `<i style="background:${it.c}"></i>` : it.t==='dot' ? `<i class="dt" style="background:${it.c}"></i>` : it.t==='dotl' ? `<i class="dl" style="background:${it.c}"></i>` : it.t==='dia' ? '<i class="dm"></i>' : it.t==='tri' ? '<i class="tr"></i>' : it.t==='none' ? '' : `<i class="${it.d?'ds':'ln'}" style="border-top-color:${it.c}"></i>`;
+    return `<span>${sw}${it.l}</span>`;
+  }).join('');
+}
+const anchorFor=(X,prefer)=>{ const w=150; if(prefer==='end') return X-6-w>=L?'end':'start'; return X+6+w<=W-R?'start':'end'; };
+function axes(sx,sy,xt,yt,xl,yl,yfmt){
+  let s=`<line class="ax" x1="${L}" x2="${W-R}" y1="${T+PH}" y2="${T+PH}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${T+PH}"/>`;
+  for(const v of xt) s+=`<line class="ax" x1="${sx(v)}" x2="${sx(v)}" y1="${T+PH}" y2="${T+PH+5}"/><text class="tk" x="${sx(v)}" y="${T+PH+18}" text-anchor="middle">${f(v,0)}</text>`;
+  for(const v of yt) s+=`<line class="ax" x1="${L-5}" x2="${L}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tk" x="${L-8}" y="${sy(v)+4}" text-anchor="end">${v.toFixed(yfmt)}</text>`;
+  s+=`<text x="${L+PW/2}" y="${H-6}" text-anchor="middle">${xl}</text>`;
+  s+=`<text transform="translate(14 ${T+PH/2}) rotate(-90)" text-anchor="middle">${yl}</text>`;
+  return s;
+}
+// reference curve solid in teal, the two comparison curves dashed
+function curveStyles(){
+  const others=[2,3,4].filter(k=>k!==S.dfRef), st={};
+  st[S.dfRef]={c:'var(--teal)',da:'',w:2.6};
+  st[others[0]]={c:'var(--violet)',da:'9 5',w:2.2};
+  st[others[1]]={c:'var(--gold)',da:'3 4',w:2.2};
+  return {st:st,order:[others[1],others[0],S.dfRef],others:others};
+}
+
+function renderGroups(){
+  const H0=200,T0=12,B0=38,L0=150,PW0=W-L0-R,rowH=(H0-T0-B0)/K;
+  const obsP=S.xs.map((x,i)=>x/S.ns[i]);
+  let lo=1, hi=0;
+  for(let i=0;i<K;i++){ const c=S.ps[i], se=Math.sqrt(Math.max(c*(1-c),0.02)/S.ns[i]); lo=Math.min(lo,c-4.5*se,obsP[i]-0.01); hi=Math.max(hi,c+4.5*se,obsP[i]+0.01); }
+  lo=Math.max(0,lo); hi=Math.min(1,hi);
+  if(hi-lo<0.05){ const m=(hi+lo)/2; lo=Math.max(0,m-0.025); hi=Math.min(1,lo+0.05); }
+  const sx=p=>L0+(p-lo)/(hi-lo)*PW0, inR=p=>p>=lo-1e-9&&p<=hi+1e-9;
+  const step=[0.005,0.01,0.02,0.05,0.1,0.2].find(s=>s>=(hi-lo)/8)||0.2;
+  let g=`<line class="ax" x1="${L0}" x2="${W-R}" y1="${H0-B0}" y2="${H0-B0}"/>`;
+  for(let v=Math.ceil(lo/step-1e-9)*step; v<=hi+1e-9; v+=step) g+=`<line class="ax" x1="${sx(v).toFixed(2)}" x2="${sx(v).toFixed(2)}" y1="${H0-B0}" y2="${H0-B0+5}"/><text class="tk" x="${sx(v).toFixed(2)}" y="${H0-B0+18}" text-anchor="middle">${v.toFixed(step<0.01?3:2)}</text>`;
+  g+=`<text x="${L0+PW0/2}" y="${H0-5}" text-anchor="middle">proportion of successes</text>`;
+  const nc=S.cloud.length;
+  for(let i=0;i<K;i++){
+    const y=T0+(i+0.5)*rowH;
+    g+=`<text x="10" y="${y+4}">Group ${i+1} (n = ${S.ns[i]})</text><line x1="${L0}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+    if(inR(S.ps[i])) g+=`<line x1="${sx(S.ps[i]).toFixed(2)}" x2="${sx(S.ps[i]).toFixed(2)}" y1="${y-rowH/2+1}" y2="${y+rowH/2-1}" stroke="var(--teal)" stroke-width="2.5"/>`;
+    for(let j=0;j<nc-1;j++){ const p=S.cloud[j][i]/S.ns[i]; if(inR(p)) g+=`<circle cx="${sx(p).toFixed(2)}" cy="${(y+((j*37)%11-5)*1.5).toFixed(1)}" r="3" fill="var(--blue)" opacity="0.22"/>`; }
+    if(inR(obsP[i])){ const X=sx(obsP[i]).toFixed(2); g+=`<path d="M${X} ${y-7}l6.5 7l-6.5 7l-6.5 -7z" fill="var(--ink)"/>`; }
+    if(S.last){ const p=S.last.xs[i]/S.ns[i]; if(inR(p)) g+=`<circle cx="${sx(p).toFixed(2)}" cy="${y}" r="5.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5"/>`; }
+  }
+  $('l0').innerHTML=legendHtml([{t:'dia',l:'observed proportion'},{t:'line',c:'var(--teal)',l:S.h0?'true common proportion':'true proportion of the group'}].concat(S.last?[{t:'dot',c:'var(--blue)',l:'latest sample'}]:[]).concat(nc>1?[{t:'dotl',c:'var(--blue)',l:'samples before it'}]:[]));
+  $('g0').innerHTML=g;
+}
+
+function render(){
+  const hasObs=isFinite(S.obs), cs=curveStyles(), dfR=S.dfRef;
+  // outputs
+  for(let i=0;i<K;i++) $('o_g'+i).textContent=f(S.xs[i]/S.ns[i],3);
+  $('o_pc').textContent=S.h0?f(S.pc,3):'not used';
+  const tbl=xs=>xs.map((x,i)=>`${x}/${S.ns[i]}`).join(', ');
+  $('obs').innerHTML=`<b>Observed:</b> ${tbl(S.xs)}, pooled proportion ${f(S.pObs,3)}, X² = ${hasObs?f(S.obs,2):'not defined'}`+
+    (S.last?`<br><b>Latest sample:</b> ${tbl(S.last.xs)}, pooled proportion ${f(S.last.xs.reduce((a,b)=>a+b,0)/S.ntot,3)}, X² = ${isFinite(S.last.v)?f(S.last.v,2):'not defined'}`:'');
+  $('c_n').textContent=num(S.N);
+  $('c_last').textContent=S.N?`${num(S.tail)} of them at least as extreme as observed`+(S.undef?`, ${num(S.undef)} more without a defined X²`:''):'No sample yet';
+  $('c_sim').textContent=S.N&&hasObs?f(S.tail/S.N,4):'–';
+  $('c_sim_s').innerHTML=S.h0?'of samples with X² at least as large as observed':'of samples generated with different true proportions';
+  $('c_ap_k').innerHTML=`χ²(${dfR}) approximation`;
+  $('c_ap').textContent=hasObs?f(schi(S.obs,dfR),4):'–';
+  $('c_ap_s').innerHTML=hasObs?`area right of X² = ${f(S.obs,2)}`+(dfR===3?', the p-value of prop.test':''):'';
+  $('c_ot').innerHTML=hasObs?cs.others.map(k=>`${k} df: ${f(schi(S.obs,k),4)}`).join('<br>'):'–';
+  $('n_h1').hidden=S.h0;
+
+  renderGroups();
+
+  // ----- distribution of X^2 -----
+  const YM=0.5, sx=x=>L+Math.min(x,XMAX)/XMAX*PW, sy=d=>T+PH-Math.min(d,YM)/YM*PH;
+  const xt=[0,2,4,6,8,10,12,14,16,18,20];
+  let h=axes(sx,sy,xt,[0,0.1,0.2,0.3,0.4,0.5],'X²','density',1);
+  const Nd=Math.max(S.N,NMIN), building=S.N>0&&S.N<NMIN; let cut=false;
+  if(S.N) for(let c=0;c<NF/PER;c++){
+    let m=0; for(let j=0;j<PER;j++) m+=S.fine[c*PER+j];
+    if(!m) continue;
+    const d=m/Nd/CW, x0=c*CW, x1=x0+CW, y=sy(d), hg=T+PH-y; if(d>YM) cut=true;
+    const sp=hasObs?Math.min(Math.max(S.obs,x0),x1):x1, X0=sx(x0), Xs=sx(sp), X1=sx(x1)-1;
+    if(Xs>X0) h+=`<rect x="${X0.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(Math.min(Xs,X1)-X0,0.5).toFixed(2)}" height="${hg.toFixed(2)}" fill="var(--blue)" opacity="0.78"/>`;
+    if(X1>Xs) h+=`<rect x="${Xs.toFixed(2)}" y="${y.toFixed(2)}" width="${(X1-Xs).toFixed(2)}" height="${hg.toFixed(2)}" fill="var(--orange)" opacity="0.78"/>`;
+  }
+  for(const k of cs.order){ const s=cs.st[k]; let q=''; for(let i=0;i<=300;i++){ const x=XMAX*Math.pow(i/300,2); q+=(i?'L':'M')+sx(x).toFixed(2)+' '+sy(dchi(x,k)).toFixed(2); } h+=`<path d="${q}" fill="none" stroke="${s.c}" stroke-width="${s.w}"${s.da?` stroke-dasharray="${s.da}"`:''}/>`; }
+  if(hasObs&&S.obs<=XMAX){ const X=sx(S.obs), a=anchorFor(X,'start'); h+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${T+PH}" stroke="var(--ink)" stroke-width="1.6"/><text class="el" x="${X+(a==='end'?-6:6)}" y="${T+12}" text-anchor="${a}">observed X² = ${f(S.obs,2)}</text>`; }
+  else if(hasObs) h+=`<text class="el" x="${W-R-6}" y="${T+12}" text-anchor="end">observed X² = ${f(S.obs,2)} lies outside the plot →</text>`;
+  const vl=S.last&&isFinite(S.last.v)?S.last.v:null;
+  if(vl!==null&&vl<=XMAX) h+=`<path d="M${sx(vl).toFixed(2)} ${T+PH+1}l-5 7h10z" fill="var(--ink)"/>`;
+  const curveLegend=[{t:'line',c:cs.st[dfR].c,l:`χ² with ${dfR} degrees of freedom`}].concat(cs.others.map(k=>({t:'line',c:cs.st[k].c,d:1,l:`${k} degrees of freedom`})));
+  $('l2').innerHTML=legendHtml([{t:'rect',c:'var(--blue)',l:'simulated samples'},{t:'rect',c:'var(--orange)',l:'at least as extreme as observed'}].concat(curveLegend).concat(vl===null?[]:[{t:'tri',l:'latest sample'}]).concat(cut?[{t:'none',l:'↑ bars above 0.5 are cut off'}]:[]).concat(building?[{t:'none',l:`building up: ${S.N} of ${NMIN} samples, one block per sample`}]:[]));
+  $('g2').innerHTML=h;
+
+  // ----- cumulative distribution -----
+  const sy3=v=>T+PH-Math.min(Math.max(v,0),1)*PH;
+  let c=axes(sx,sy3,xt,[0,0.2,0.4,0.6,0.8,1],'X²','cumulative share',1);
+  if(S.N){ let cum=0, q=`M${sx(0).toFixed(2)} ${sy3(0).toFixed(2)}`; for(let b=0;b<NF;b++){ cum+=S.fine[b]; q+=`L${sx((b+1)*FW).toFixed(2)} ${sy3(cum/S.N).toFixed(2)}`; } c+=`<path d="${q}" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linejoin="round" opacity="0.45"/>`; }
+  for(const k of cs.order){ const s=cs.st[k]; let q=''; for(let i=0;i<=300;i++){ const x=XMAX*Math.pow(i/300,2); q+=(i?'L':'M')+sx(x).toFixed(2)+' '+sy3(1-schi(x,k)).toFixed(2); } c+=`<path d="${q}" fill="none" stroke="${s.c}" stroke-width="${s.w}"${s.da?` stroke-dasharray="${s.da}"`:''}/>`; }
+  const lx={2:2.2,3:3.4,4:4.8};
+  for(const k of [2,3,4]) c+=`<text class="el" x="${sx(lx[k]).toFixed(2)}" y="${(sy3(1-schi(lx[k],k))+4).toFixed(2)}" text-anchor="middle" style="fill:${cs.st[k].c};font-weight:650">χ²(${k})</text>`;
+  if(hasObs&&S.obs<=XMAX){ const X=sx(S.obs), a=anchorFor(X,'start'); c+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${T+PH}" stroke="var(--ink)" stroke-width="1.6"/><text class="el" x="${X+(a==='end'?-6:6)}" y="${T+PH-8}" text-anchor="${a}">observed X² = ${f(S.obs,2)}</text>`; }
+  else if(hasObs) c+=`<text class="el" x="${W-R-6}" y="${T+PH-8}" text-anchor="end">observed X² = ${f(S.obs,2)} lies outside the plot →</text>`;
+  if(vl!==null&&vl<=XMAX) c+=`<path d="M${sx(vl).toFixed(2)} ${T+PH+1}l-5 7h10z" fill="var(--ink)"/>`;
+  $('l3').innerHTML=legendHtml([{t:'line',c:'var(--blue)',l:'simulated samples'}].concat(curveLegend));
+  $('g3').innerHTML=c;
+
+  // ----- table -----
+  const mean=S.N?S.sum/S.N:NaN, vr=S.N>1?(S.sumsq-S.N*mean*mean)/(S.N-1):NaN;
+  const cl=k=>k===dfR?' class="d1"':'', sim=v=>`<td class="sim">${isFinite(v)?v:'–'}</td>`;
+  const row=(lab,simv,fn)=>`<tr><td>${lab}</td>${sim(simv)}`+[2,3,4].map(k=>`<td${cl(k)}>${fn(k)}</td>`).join('')+'</tr>';
+  $('tab').innerHTML=`<tr><th></th><th>simulated</th><th>χ²(2)</th><th>χ²(3)</th><th>χ²(4)</th></tr>`+
+    row('Mean of X²',S.N?f(mean,3):NaN,k=>k)+
+    row('Variance of X²',S.N>1?f(vr,3):NaN,k=>2*k)+
+    row('Share of samples above 3',S.N?f(S.c3/S.N,4):NaN,k=>f(schi(3,k),4))+
+    row('Share of samples above 6',S.N?f(S.c6/S.N,4):NaN,k=>f(schi(6,k),4))+
+    row('Share of samples above 9',S.N?f(S.c9/S.N,4):NaN,k=>f(schi(9,k),4));
+}
+
+// ---------- interaction ----------
+function stop(){ S.running=false; clearTimeout(S.timer); $('brun').textContent='Run'; }
+function tick(){
+  if(!S.running) return;
+  const m=S.N<30?1:S.N<300?10:S.N<5000?100:2500;
+  draw(m); render();
+  if(S.N>=MAXN){ stop(); return; }
+  S.timer=setTimeout(tick,S.N<30?160:S.N<300?70:40);
+}
+$('brun').onclick=()=>{ if(S.running){ stop(); } else { S.running=true; $('brun').textContent='Pause'; tick(); } };
+$('b1').onclick=()=>{ stop(); draw(1); render(); };
+$('b100').onclick=()=>{ stop(); draw(100); render(); };
+$('b10k').onclick=()=>{ stop(); draw(10000); render(); };
+$('breset').onclick=reset;
+function observedChanged(){
+  if($('pooled').checked||!$('h0').checked){ rebuild(); return; }
+  readObserved(); S.obs=x2of(S.xs); retail(); render();
+}
+for(let i=0;i<K;i++){ $('n'+i).onchange=rebuild; $('x'+i).onchange=observedChanged; }
+$('pc').oninput=rebuild;
+for(const id of ['pooled','h0','known']) $(id).onchange=rebuild;
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{
+  const [ns,xs]=b.dataset.pre.split('|').map(s=>s.split(',').map(Number));
+  for(let i=0;i<K;i++){ $('n'+i).value=ns[i]; $('x'+i).max=ns[i]; $('x'+i).value=xs[i]; }
+  $('pooled').checked=true; $('h0').checked=true; $('known').checked=false; rebuild();
+});
+rebuild();
+</script>
+</body>
+</html>

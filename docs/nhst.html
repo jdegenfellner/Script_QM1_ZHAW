@@ -882,6 +882,33 @@ and <span class="math inline">\(df = (4-1)(2-1) = 3\)</span>.</p></li>
 <pre><code>## [1] 1.1498887 1.4868262 0.3049028 9.6587936</code></pre>
 <div class="sourceCode" id="cb157"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb157-1"><a href="nhst.html#cb157-1" tabindex="-1"></a><span class="fu">sum</span>(Zs<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div>
 <pre><code>## [1] 12.60041</code></pre>
+<p><strong>Why 3 and not 4 degrees of freedom?</strong></p>
+<p>The test statistic is a sum of four squared terms. If the common proportion <span class="math inline">\(p\)</span> were known, each
+<span class="math display">\[Z_i = \frac{\hat{p}_i - p}{\sqrt{p(1-p)/n_i}}\]</span>
+would be approximately standard normal. The four groups are independent samples, so <span class="math inline">\(Z_1, \dots, Z_4\)</span> would be independent,
+and the sum of four independent squared standard normals follows a <span class="math inline">\(\chi^2\)</span> distribution with 4 degrees of freedom
+(see <a href="nhst.html#exercise8_nhst">Exercise 8</a>).</p>
+<p>Here, <span class="math inline">\(p\)</span> is not known. We estimate it by the pooled proportion <span class="math inline">\(\hat{p}\)</span> from the same data,
+and this ties the four deviations together: <span class="math inline">\(\sum_{i=1}^4 n_i (\hat{p}_i - \hat{p}) = 0\)</span> always holds.
+As soon as three of the deviations are known, the fourth one is fixed. Three degrees of freedom remain.</p>
+<p>We can even say where the fourth degree of freedom goes. With <span class="math inline">\(N = \sum_{i=1}^4 n_i\)</span>,
+<span class="math display">\[\sum_{i=1}^4 n_i (\hat{p}_i - p)^2 = \sum_{i=1}^4 n_i (\hat{p}_i - \hat{p})^2 + N (\hat{p} - p)^2.\]</span>
+Divide both sides by <span class="math inline">\(p(1-p)\)</span>. The left-hand side is the sum with 4 degrees of freedom.
+The first term on the right is our test statistic with 3 degrees of freedom
+(except that the test uses the estimate <span class="math inline">\(\hat{p}(1-\hat{p})\)</span> in the denominator).
+The second term is the squared <span class="math inline">\(Z\)</span> statistic for the pooled proportion with 1 degree of freedom,
+exactly as in the <a href="nhst.html#one-sample-case">one sample case</a>. In short: <span class="math inline">\(4 = 3 + 1\)</span>.</p>
+<p>This is the same logic as the <span class="math inline">\(n-1\)</span> in the sample variance: for normally distributed data,
+<span class="math inline">\(\sum (x_i - \mu)^2/\sigma^2\)</span> has <span class="math inline">\(n\)</span> degrees of freedom, while <span class="math inline">\(\sum (x_i - \bar{x})^2/\sigma^2\)</span> has <span class="math inline">\(n-1\)</span>.</p>
+<blockquote>
+<p><strong>Try it yourself.</strong> In the animation
+<a href="https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/29_Teststatistik_mehrere_Anteile_simulieren.html">Simulating the test statistic <span class="math inline">\(X^2\)</span> for four proportions</a>
+the study is repeated many times with <span class="math inline">\(H_0\)</span> true: all four groups are drawn with the same true proportion <span class="math inline">\(0.937\)</span>,
+and <span class="math inline">\(X^2\)</span> is computed for every repetition as above.
+The simulated values follow the <span class="math inline">\(\chi^2\)</span> distribution with 3 degrees of freedom and not the ones with 2 or 4 degrees of freedom.
+If the true common proportion is used in the formula instead of the pooled estimate,
+the distribution moves to 4 degrees of freedom.</p>
+</blockquote>
 <p>We get exactly the same result by using
 <a href="https://en.wikipedia.org/wiki/Pearson%27s_chi-squared_test">Pearson’s chi-squared test</a>.</p>
 <p>Formally, this is a <a href="https://en.wikipedia.org/wiki/Chi-squared_test#Test_of_independence">chi-squared test for independence</a>.</p>

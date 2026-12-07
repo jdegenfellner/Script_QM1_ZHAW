@@ -506,6 +506,37 @@ Zs^2
 sum(Zs^2)
 ```
 
+**Why 3 and not 4 degrees of freedom?**
+
+The test statistic is a sum of four squared terms. If the common proportion $p$ were known, each
+$$Z_i = \frac{\hat{p}_i - p}{\sqrt{p(1-p)/n_i}}$$
+would be approximately standard normal. The four groups are independent samples, so $Z_1, \dots, Z_4$ would be independent, 
+and the sum of four independent squared standard normals follows a $\chi^2$ distribution with 4 degrees of freedom 
+(see [Exercise 8](#exercise8_nhst)).
+
+Here, $p$ is not known. We estimate it by the pooled proportion $\hat{p}$ from the same data, 
+and this ties the four deviations together: $\sum_{i=1}^4 n_i (\hat{p}_i - \hat{p}) = 0$ always holds. 
+As soon as three of the deviations are known, the fourth one is fixed. Three degrees of freedom remain.
+
+We can even say where the fourth degree of freedom goes. With $N = \sum_{i=1}^4 n_i$,
+$$\sum_{i=1}^4 n_i (\hat{p}_i - p)^2 = \sum_{i=1}^4 n_i (\hat{p}_i - \hat{p})^2 + N (\hat{p} - p)^2.$$
+Divide both sides by $p(1-p)$. The left-hand side is the sum with 4 degrees of freedom. 
+The first term on the right is our test statistic with 3 degrees of freedom 
+(except that the test uses the estimate $\hat{p}(1-\hat{p})$ in the denominator). 
+The second term is the squared $Z$ statistic for the pooled proportion with 1 degree of freedom, 
+exactly as in the [one sample case](#one-sample-case). In short: $4 = 3 + 1$.
+
+This is the same logic as the $n-1$ in the sample variance: for normally distributed data, 
+$\sum (x_i - \mu)^2/\sigma^2$ has $n$ degrees of freedom, while $\sum (x_i - \bar{x})^2/\sigma^2$ has $n-1$.
+
+> **Try it yourself.** In the animation
+> [Simulating the test statistic $X^2$ for four proportions](https://jdegenfellner.github.io/Script_QM1_ZHAW/animations/29_Teststatistik_mehrere_Anteile_simulieren.html)
+> the study is repeated many times with $H_0$ true: all four groups are drawn with the same true proportion $0.937$,
+> and $X^2$ is computed for every repetition as above.
+> The simulated values follow the $\chi^2$ distribution with 3 degrees of freedom and not the ones with 2 or 4 degrees of freedom.
+> If the true common proportion is used in the formula instead of the pooled estimate,
+> the distribution moves to 4 degrees of freedom.
+
 We get exactly the same result by using 
 [Pearson's chi-squared test](https://en.wikipedia.org/wiki/Pearson%27s_chi-squared_test).
 
