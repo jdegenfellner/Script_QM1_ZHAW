@@ -1344,9 +1344,11 @@ with higher post-diet weights.</p>
 <p><span class="math inline">\(H_0: \mu_D \le \mu_0 = 5~kg\)</span>. Participants lost 5 kg or less on average,
 i.e. the true difference between pre- and post weight is on average smaller than 5kg.</p>
 <p><span class="math inline">\(H_1: \mu_D &gt; \mu_0 = 5~kg\)</span>. Participants lost more than 5 kg on average.</p>
-<p>Assumptions for the paired <span class="math inline">\(t\)</span>-test:
-- Interval or ratio scale
-- The differences are independent of each other</p>
+<p>Assumptions for the paired <span class="math inline">\(t\)</span>-test:</p>
+<ul>
+<li>Interval or ratio scale</li>
+<li>The differences are independent of each other</li>
+</ul>
 <p>Let’s create some data and perform the test:</p>
 <div class="sourceCode" id="cb206"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb206-1"><a href="nhst.html#cb206-1" tabindex="-1"></a><span class="fu">library</span>(pacman)</span>
 <span id="cb206-2"><a href="nhst.html#cb206-2" tabindex="-1"></a><span class="fu">p_load</span>(MASS, tidyverse)</span>
@@ -1414,7 +1416,9 @@ i.e. the true difference between pre- and post weight is on average smaller tha
 <pre><code>## [1] 0.6926101</code></pre>
 <div class="sourceCode" id="cb215"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb215-1"><a href="nhst.html#cb215-1" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span>t_stat, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>)</span></code></pre></div>
 <pre><code>## [1] 0.2499412</code></pre>
-<p>Conclusion: The observed mean difference in weights is explainable by chance alone (<span class="math inline">\(p\)</span>-value rather high).
+<p>Conclusion: The observed mean difference in weights is “explainable by chance alone”
+(<a href="https://www.routledge.com/Understanding-Regression-Analysis-A-Conditional-Distribution-Approach/Westfall-Arias/p/book/9780367493516">Westfall, p. 82-83</a>;
+<span class="math inline">\(p\)</span>-value rather high).
 We continue to believe in <span class="math inline">\(H_0\)</span>.</p>
 </div>
 </div>
@@ -1787,10 +1791,12 @@ Then try to simulate it. This helps to understand what constitutes a qualitative
 </div>
 <div id="exercise2_nhst" class="section level3 hasAnchor" number="4.9.2">
 <h3><span class="header-section-number">4.9.2</span> Exercise 2 - everything becomes “significant”<a href="nhst.html#exercise2_nhst" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p>Setting: two sample <span class="math inline">\(t\)</span>-test. Assume there is a small difference between the means of two groups.
-- Show via simulation that with increasing sample size, the <span class="math inline">\(p\)</span>-value becomes smaller and
+<p>Setting: two sample <span class="math inline">\(t\)</span>-test. Assume there is a small difference between the means of two groups.</p>
+<ul>
+<li>Show via simulation that with increasing sample size, the <span class="math inline">\(p\)</span>-value becomes smaller and
 smaller and will be “significant” at some point irrespective of how small the true mean
-difference is and how small the <span class="math inline">\(\alpha\)</span>-level is.</p>
+difference is and how small the <span class="math inline">\(\alpha\)</span>-level is.</li>
+</ul>
 </div>
 <div id="exercise3_nhst" class="section level3 hasAnchor" number="4.9.3">
 <h3><span class="header-section-number">4.9.3</span> Exercise 3 - binomial test<a href="nhst.html#exercise3_nhst" class="anchor-section" aria-label="Anchor link to header"></a></h3>

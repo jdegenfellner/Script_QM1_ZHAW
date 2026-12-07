@@ -932,6 +932,7 @@ i.e. the true difference between pre- and post weight is on average smaller than
 $H_1: \mu_D > \mu_0 = 5~kg$. Participants lost more than 5 kg on average.
 
 Assumptions for the paired $t$-test:
+
 - Interval or ratio scale
 - The differences are independent of each other
 
@@ -982,7 +983,9 @@ t_stat
 pt(-t_stat, df = n - 1)
 ```
 
-Conclusion: The observed mean difference in weights is explainable by chance alone ($p$-value rather high).
+Conclusion: The observed mean difference in weights is "explainable by chance alone"
+([Westfall, p. 82-83](https://www.routledge.com/Understanding-Regression-Analysis-A-Conditional-Distribution-Approach/Westfall-Arias/p/book/9780367493516);
+$p$-value rather high).
 We continue to believe in $H_0$.
 
 ## Correlation test
@@ -1334,6 +1337,7 @@ Then try to simulate it. This helps to understand what constitutes a qualitative
 ### Exercise 2 - everything becomes "significant" {#exercise2_nhst}
 
 Setting: two sample $t$-test. Assume there is a small difference between the means of two groups.
+
 - Show via simulation that with increasing sample size, the $p$-value becomes smaller and 
 smaller and will be "significant" at some point irrespective of how small the true mean 
 difference is and how small the $\alpha$-level is.
