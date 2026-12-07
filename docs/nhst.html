@@ -1440,8 +1440,18 @@ know this (see <a href="nhst.html#exercise6_nhst">exercise 6</a>).</p>
 <a href="https://www.sthda.com/english/wiki/correlation-test-between-two-variables-in-r">This article</a> is also helpful.
 Maybe, let’s take the part about the Shapiro-Wilk test not too seriously.</p>
 <p>The test statistic(s) for the test(s) can be found <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient#Inference">here</a>.
-If we really want to take the result of such a test seriously, we need to check the assumptions of the test.
-<a href="https://core.ac.uk/download/pdf/234680353.pdf">This</a> might be an interesting read.</p>
+If we really want to take the result of such a test seriously, we need to check the assumptions of the test.</p>
+<p>Assumptions for the classical (Pearson) correlation test
+(they are stated in Wikipedia, <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient#Testing_using_Student%27s_t-distribution">here</a>
+for the test and <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient#Using_the_Fisher_transformation">here</a>
+for the confidence interval, and in <code>?cor.test</code>):</p>
+<ul>
+<li>The pairs <span class="math inline">\((x_i, y_i)\)</span> are independent of each other, for instance one pair per person.</li>
+<li>The pairs come from a bivariate normal distribution. In the scatter plot this looks like an ellipse:
+no curve, no funnel and no single points far away from the rest.</li>
+</ul>
+<p>With larger samples, the test still works approximately if the data are not exactly normal.
+<a href="https://core.ac.uk/download/pdf/234680353.pdf">This</a> might be an interesting read on how to check (bivariate) normality.</p>
 <p>The correlation plot from the <a href="https://www.sthda.com/english/wiki/correlation-test-between-two-variables-in-r">article</a> looks like this:</p>
 <div class="sourceCode" id="cb217"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb217-1"><a href="nhst.html#cb217-1" tabindex="-1"></a><span class="fu">library</span>(ggpubr)</span>
 <span id="cb217-2"><a href="nhst.html#cb217-2" tabindex="-1"></a>mtcars <span class="sc">%&gt;%</span></span>

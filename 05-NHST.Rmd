@@ -1010,7 +1010,18 @@ Maybe, let's take the part about the Shapiro-Wilk test not too seriously.
 
 The test statistic(s) for the test(s) can be found [here](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient#Inference).
 If we really want to take the result of such a test seriously, we need to check the assumptions of the test.
-[This](https://core.ac.uk/download/pdf/234680353.pdf) might be an interesting read.
+
+Assumptions for the classical (Pearson) correlation test
+(they are stated in Wikipedia, [here](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient#Testing_using_Student%27s_t-distribution)
+for the test and [here](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient#Using_the_Fisher_transformation)
+for the confidence interval, and in `?cor.test`):
+
+- The pairs $(x_i, y_i)$ are independent of each other, for instance one pair per person.
+- The pairs come from a bivariate normal distribution. In the scatter plot this looks like an ellipse:
+  no curve, no funnel and no single points far away from the rest.
+
+With larger samples, the test still works approximately if the data are not exactly normal.
+[This](https://core.ac.uk/download/pdf/234680353.pdf) might be an interesting read on how to check (bivariate) normality.
 
 The correlation plot from the [article](https://www.sthda.com/english/wiki/correlation-test-between-two-variables-in-r) looks like this:
 ```{r}
