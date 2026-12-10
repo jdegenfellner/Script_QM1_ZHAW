@@ -129,7 +129,7 @@
 
 \title{Quantitative Methods 1, ZHAW}
 \author{Jürgen Degenfellner}
-\date{2026-12-07}
+\date{2026-12-10}
 
 \begin{document}
 \maketitle
@@ -3620,19 +3620,19 @@ We can do more:
 
 \begin{verbatim}
 ##              mean  median    mode HDI%     HDIlo  HDIup compVal %>compVal
-## mu1       131.009 131.249 136.130   93   33.5838 227.32                  
-## mu2         5.761   5.571   4.712   93  -82.6067  99.23                  
-## muDiff    125.248 125.175 123.136   93   -8.6749 257.50       0      95.7
-## sigma1    139.021 128.098 110.750   93   67.4603 225.54                  
-## sigma2    129.803 120.005 106.785   93   61.7401 209.19                  
-## sigmaDiff   9.218   7.925   7.189   93 -113.6037 137.40       0      55.9
-## nu         34.362  25.693   9.335   93    1.1569  83.92                  
-## log10nu     1.378   1.410   1.536   93    0.6594   2.06                  
-## effSz       0.972   0.959   0.927   93   -0.0468   2.05       0      95.7
+## mu1       130.490 130.652 127.801   93   32.8709 225.77                  
+## mu2         6.565   6.052   2.218   93  -84.0631  95.03                  
+## muDiff    123.925 124.270 125.725   93   -7.5565 256.62       0      95.6
+## sigma1    139.525 128.535 113.224   93   66.4798 225.77                  
+## sigma2    129.506 119.089 104.306   93   61.9958 209.61                  
+## sigmaDiff  10.019   9.032   5.147   93 -116.6417 136.91       0      56.7
+## nu         34.285  25.856  10.191   93    1.2323  83.75                  
+## log10nu     1.379   1.413   1.473   93    0.6795   2.07                  
+## effSz       0.963   0.952   0.943   93   -0.0904   2.00       0      95.6
 ##           ROPElow ROPEhigh %InROPE
 ## mu1                               
 ## mu2                               
-## muDiff        -20       20    4.43
+## muDiff        -20       20    4.47
 ## sigma1                            
 ## sigma2                            
 ## sigmaDiff                         
@@ -3898,24 +3898,24 @@ Wir führen einen Bayesian \(t\)-test auf Gleichheit der Mittelwerte der beiden 
 \end{verbatim}
 
 \begin{verbatim}
-## 1.106 sec elapsed
+## 1.015 sec elapsed
 \end{verbatim}
 
 \begin{verbatim}
 ##             mean median   mode HDI%  HDIlo  HDIup compVal %>compVal ROPElow
-## mu1        0.711  0.706  0.722   93 -0.560  1.954                          
-## mu2        2.300  2.298  2.369   93  0.876  3.724                          
-## muDiff    -1.589 -1.588 -1.587   93 -3.473  0.322       0      6.13    -1.8
-## sigma1     2.037  1.917  1.720   93  1.099  3.105                          
-## sigma2     2.305  2.171  2.017   93  1.254  3.482                          
-## sigmaDiff -0.268 -0.249 -0.234   93 -2.002  1.362       0     37.18        
-## nu        35.944 27.511 11.290   93  1.428 85.664                          
-## log10nu    1.410  1.440  1.470   93  0.718  2.057                          
-## effSz     -0.750 -0.747 -0.741   93 -1.636  0.141       0      6.13        
+## mu1        0.719  0.713  0.652   93 -0.555  1.966                          
+## mu2        2.299  2.295  2.279   93  0.853  3.726                          
+## muDiff    -1.580 -1.581 -1.591   93 -3.440  0.381       0      6.39    -1.8
+## sigma1     2.045  1.925  1.750   93  1.080  3.110                          
+## sigma2     2.315  2.177  1.945   93  1.265  3.512                          
+## sigmaDiff -0.270 -0.245 -0.211   93 -1.984  1.419       0     37.36        
+## nu        36.258 27.547 11.549   93  1.372 86.796                          
+## log10nu    1.413  1.440  1.498   93  0.726  2.068                          
+## effSz     -0.744 -0.740 -0.744   93 -1.665  0.120       0      6.39        
 ##           ROPEhigh %InROPE
 ## mu1                       
 ## mu2                       
-## muDiff         1.8    58.4
+## muDiff         1.8    58.5
 ## sigma1                    
 ## sigma2                    
 ## sigmaDiff                 
@@ -6399,6 +6399,11 @@ For the case of equal a priori probability of the \(H_0\) and \(H_1\) and equal 
 for both types of errors, they suggest to \href{https://journals.plos.org/plosone/article/figure?id=10.1371/journal.pone.0032734.g002}{choose alpha by minimizing}
 
 \[\omega = \frac{\alpha + \beta}{2}.\]
+
+Note that \(\beta\) cannot be chosen freely, because for a given test, sample size,
+variability and critical effect size it is a decreasing function of \(\alpha\)
+(one minus the power of the test), so that \(\alpha = 0\) would give \(\beta = 1\)
+and \(\omega = 0.5\).
 
 \section{The frequentist confidence interval}\label{the-frequentist-confidence-interval}
 

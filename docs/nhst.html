@@ -23,7 +23,7 @@
 <meta name="author" content="Jürgen Degenfellner" />
 
 
-<meta name="date" content="2026-12-07" />
+<meta name="date" content="2026-12-10" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1737,6 +1737,10 @@ they should conduct a test with a large sample size …”</p>
 <p>For the case of equal a priori probability of the <span class="math inline">\(H_0\)</span> and <span class="math inline">\(H_1\)</span> and equal consequence
 for both types of errors, they suggest to <a href="https://journals.plos.org/plosone/article/figure?id=10.1371/journal.pone.0032734.g002">choose alpha by minimizing</a></p>
 <p><span class="math display">\[\omega = \frac{\alpha + \beta}{2}.\]</span></p>
+<p>Note that <span class="math inline">\(\beta\)</span> cannot be chosen freely, because for a given test, sample size,
+variability and critical effect size it is a decreasing function of <span class="math inline">\(\alpha\)</span>
+(one minus the power of the test), so that <span class="math inline">\(\alpha = 0\)</span> would give <span class="math inline">\(\beta = 1\)</span>
+and <span class="math inline">\(\omega = 0.5\)</span>.</p>
 </div>
 <div id="the-frequentist-confidence-interval" class="section level2 hasAnchor" number="4.7">
 <h2><span class="header-section-number">4.7</span> The frequentist confidence interval<a href="nhst.html#the-frequentist-confidence-interval" class="anchor-section" aria-label="Anchor link to header"></a></h2>

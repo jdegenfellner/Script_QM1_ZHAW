@@ -1274,6 +1274,11 @@ for both types of errors, they suggest to [choose alpha by minimizing](https://j
 
 $$\omega = \frac{\alpha + \beta}{2}.$$
 
+Note that $\beta$ cannot be chosen freely, because for a given test, sample size,
+variability and critical effect size it is a decreasing function of $\alpha$
+(one minus the power of the test), so that $\alpha = 0$ would give $\beta = 1$
+and $\omega = 0.5$.
+
 
 
 ## The frequentist confidence interval
