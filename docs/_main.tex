@@ -205,15 +205,6 @@ In this course, we use \href{https://www.r-project.org/}{R} as our main tool for
 R is a free software environment for statistical computing and graphics.
 It compiles and runs on a wide variety of UNIX platforms, Windows, and MacOS.
 
-We are following a \textbf{two-tier} approach to learning R. The \textbf{first tier} jumps right into solving
-exercises and problems with R using GPT. This anticipates the capacities of the software
-without knowing the details yet. It is not expected that you understand every detail of the codes
-GPT might suggest. This comes with time.
-
-The \textbf{second tier} is a more detailed approach to R,
-where we learn the basics of the language and how to use it effectively. This part will be done
-in extensive recorded eLearning sessions over the course.
-
 You may want to give Hadley Wickham's book a try:
 
 \begin{itemize}
@@ -3603,20 +3594,20 @@ We can do more:
 \end{Shaded}
 
 \begin{verbatim}
-##              mean  median   mode HDI%     HDIlo  HDIup compVal %>compVal
-## mu1       130.836 130.847 126.26   93   31.7216 227.26                  
-## mu2         6.372   6.043   5.50   93  -83.7573  96.59                  
-## muDiff    124.464 124.661 123.03   93   -8.7906 257.28       0      95.6
-## sigma1    140.013 128.749 113.54   93   64.9722 226.33                  
-## sigma2    129.779 119.729 107.29   93   61.9412 209.02                  
-## sigmaDiff  10.234   8.651  13.19   93 -115.0201 138.44       0      56.4
-## nu         34.515  25.738  10.01   93    1.1999  84.20                  
-## log10nu     1.379   1.411   1.50   93    0.6485   2.05                  
-## effSz       0.963   0.955   1.06   93   -0.0833   2.00       0      95.6
+##              mean  median    mode HDI%     HDIlo  HDIup compVal %>compVal
+## mu1       131.228 131.227 133.365   93   36.2293 230.72                  
+## mu2         5.863   5.752   3.455   93  -83.2245  95.66                  
+## muDiff    125.365 125.228 128.791   93   -4.4047 260.47       0      95.9
+## sigma1    139.498 128.232 110.032   93   65.5181 225.14                  
+## sigma2    129.748 119.186 104.749   93   60.9192 209.27                  
+## sigmaDiff   9.749   8.750   9.289   93 -117.3607 138.97       0      56.5
+## nu         34.361  25.827  10.738   93    1.3019  83.70                  
+## log10nu     1.380   1.412   1.522   93    0.6492   2.04                  
+## effSz       0.972   0.961   0.867   93   -0.0623   2.01       0      95.9
 ##           ROPElow ROPEhigh %InROPE
 ## mu1                               
 ## mu2                               
-## muDiff        -20       20    4.54
+## muDiff        -20       20    4.28
 ## sigma1                            
 ## sigma2                            
 ## sigmaDiff                         
@@ -3882,24 +3873,24 @@ Wir führen einen Bayesian \(t\)-test auf Gleichheit der Mittelwerte der beiden 
 \end{verbatim}
 
 \begin{verbatim}
-## 1.029 sec elapsed
+## 1.098 sec elapsed
 \end{verbatim}
 
 \begin{verbatim}
 ##             mean median   mode HDI%  HDIlo  HDIup compVal %>compVal ROPElow
-## mu1        0.714  0.711  0.727   93 -0.549  1.957                          
-## mu2        2.303  2.298  2.222   93  0.872  3.743                          
-## muDiff    -1.589 -1.590 -1.609   93 -3.528  0.290       0      6.14    -1.8
-## sigma1     2.036  1.920  1.720   93  1.111  3.094                          
-## sigma2     2.314  2.179  1.991   93  1.250  3.488                          
-## sigmaDiff -0.278 -0.254 -0.219   93 -1.979  1.387       0     36.74        
-## nu        35.718 27.404 11.869   93  1.489 84.549                          
-## log10nu    1.409  1.438  1.506   93  0.744  2.074                          
-## effSz     -0.750 -0.746 -0.754   93 -1.635  0.147       0      6.14        
+## mu1        0.715  0.710  0.714   93 -0.552  1.973                          
+## mu2        2.304  2.301  2.304   93  0.891  3.732                          
+## muDiff    -1.588 -1.588 -1.590   93 -3.447  0.352       0      6.15    -1.8
+## sigma1     2.045  1.921  1.730   93  1.083  3.102                          
+## sigma2     2.310  2.174  1.960   93  1.269  3.511                          
+## sigmaDiff -0.265 -0.248 -0.225   93 -1.966  1.449       0     37.23        
+## nu        36.166 27.338 11.989   93  1.482 86.534                          
+## log10nu    1.410  1.437  1.507   93  0.725  2.073                          
+## effSz     -0.749 -0.744 -0.741   93 -1.664  0.119       0      6.15        
 ##           ROPEhigh %InROPE
 ## mu1                       
 ## mu2                       
-## muDiff         1.8    58.2
+## muDiff         1.8    58.4
 ## sigma1                    
 ## sigma2                    
 ## sigmaDiff                 
