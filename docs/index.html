@@ -23,7 +23,7 @@
 <meta name="author" content="Jürgen Degenfellner" />
 
 
-<meta name="date" content="2026-12-10" />
+<meta name="date" content="2026-12-13" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -161,7 +161,6 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#books-i-can-recommend"><i class="fa fa-check"></i>Books I can recommend:</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#section"><i class="fa fa-check"></i><img src="images/Rlogo.png" height="20px"/></a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#additional-tools"><i class="fa fa-check"></i>Additional Tools</a></li>
-<li class="chapter" data-level="" data-path="index.html"><a href="index.html#workflow-suggestion"><i class="fa fa-check"></i>Workflow suggestion</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#orientation-for-the-course-and-script"><i class="fa fa-check"></i>Orientation for the course and script</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#warning-of-incompleteness"><i class="fa fa-check"></i>Warning of incompleteness</a></li>
 </ul></li>
@@ -364,7 +363,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <div id="header">
 <h1 class="title">Quantitative Methods 1, ZHAW</h1>
 <p class="author"><em>Jürgen Degenfellner</em></p>
-<p class="date"><em>2026-12-10</em></p>
+<p class="date"><em>2026-12-13</em></p>
 </div>
 <div id="introduction" class="section level1 unnumbered hasAnchor">
 <h1>Introduction<a href="index.html#introduction" class="anchor-section" aria-label="Anchor link to header"></a></h1>
@@ -386,7 +385,7 @@ Statistical modeling will be covered later.</p>
 question arising in applied research (physiotherapy, midwifery, nursing, occupational therapy). Small sample sizes (e.g., <span class="math inline">\(n=10\)</span>) often do not warrant the use of inferential
 statistics or estimation or at least make it considerably harder to answer the question at hand.
 <em>If</em> one decides to answer questions in a statistical way, we are bound to the rules of the game.</p>
-<p>GPT4o and Github Copilot were used for writing this script.</p>
+<p>Claude Code and Codex were used for writing this script and all R code (see Additional Tools below).</p>
 <div id="books-i-can-recommend" class="section level2 unnumbered hasAnchor">
 <h2>Books I can recommend:<a href="index.html#books-i-can-recommend" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <ul>
@@ -432,23 +431,11 @@ My tip: Watch the beginning of a few different ones and see which explanations w
 </div>
 <div id="additional-tools" class="section level2 unnumbered hasAnchor">
 <h2>Additional Tools<a href="index.html#additional-tools" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>Currently I use a combination of <a href="https://github.com/features/copilot">Github Copilot</a> (paid),
-<a href="https://chatgpt.com/">GPT5</a> (paid), and <a href="https://posit.co/download/rstudio-desktop/">RStudio</a> for writing code and this script.
-You can use Github Copilot directly in RStudio to make code suggestions, which is often increasing productivity.
-I can highly recommend using these tools in combination. GPT5 can process images as well, which is a game changer.
-As far as I know, there is no self-debugging version of GPT5 in combination with RStudio available yet
-(in the style of AutoGPT or similar approaches).</p>
-<p>Large Language Models (LLM) like GPT5 enable you to write/adapt code using natural language.
-Among other tasks, they help you create complicated, aesthetic plots. Very often, debugging attempts get stuck.
-They are far from perfect yet, but an impressive feat of engineering.</p>
-</div>
-<div id="workflow-suggestion" class="section level2 unnumbered hasAnchor">
-<h2>Workflow suggestion<a href="index.html#workflow-suggestion" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>You could use RStudio to write and execute your code. In the global options of RStudio (below), you can add your github copilot account. Additionally, you can have your GPT4o(1) window open and copy-paste images of your plots or code in order to achieve your current objective.</p>
-<div class="float">
-<img src="images/RStudio_Global_Options.png" alt="RStudio Global Options: GitHub Copilot account" />
-<div class="figcaption">RStudio Global Options: GitHub Copilot account</div>
-</div>
+<p>I write this script and all R code with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Ultra)
+and <a href="https://openai.com/codex/">Codex</a> (ChatGPT Pro).
+I run both in terminal windows: I describe in plain language what I want,
+and they write, run and debug the code themselves.
+RStudio itself is rarely open on my computer.</p>
 </div>
 <div id="orientation-for-the-course-and-script" class="section level2 unnumbered hasAnchor">
 <h2>Orientation for the course and script<a href="index.html#orientation-for-the-course-and-script" class="anchor-section" aria-label="Anchor link to header"></a></h2>

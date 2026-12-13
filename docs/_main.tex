@@ -129,7 +129,7 @@
 
 \title{Quantitative Methods 1, ZHAW}
 \author{Jürgen Degenfellner}
-\date{2026-12-10}
+\date{2026-12-13}
 
 \begin{document}
 \maketitle
@@ -168,7 +168,7 @@ question arising in applied research (physiotherapy, midwifery, nursing, occupat
 statistics or estimation or at least make it considerably harder to answer the question at hand.
 \emph{If} one decides to answer questions in a statistical way, we are bound to the rules of the game.
 
-GPT4o and Github Copilot were used for writing this script.
+Claude Code and Codex were used for writing this script and all R code (see Additional Tools below).
 
 \section*{Books I can recommend:}\label{books-i-can-recommend}
 \addcontentsline{toc}{section}{Books I can recommend:}
@@ -244,27 +244,11 @@ My tip: Watch the beginning of a few different ones and see which explanations w
 \section*{Additional Tools}\label{additional-tools}
 \addcontentsline{toc}{section}{Additional Tools}
 
-Currently I use a combination of \href{https://github.com/features/copilot}{Github Copilot} (paid),
-\href{https://chatgpt.com/}{GPT5} (paid), and \href{https://posit.co/download/rstudio-desktop/}{RStudio} for writing code and this script.
-You can use Github Copilot directly in RStudio to make code suggestions, which is often increasing productivity.
-I can highly recommend using these tools in combination. GPT5 can process images as well, which is a game changer.
-As far as I know, there is no self-debugging version of GPT5 in combination with RStudio available yet
-(in the style of AutoGPT or similar approaches).
-
-Large Language Models (LLM) like GPT5 enable you to write/adapt code using natural language.
-Among other tasks, they help you create complicated, aesthetic plots. Very often, debugging attempts get stuck.
-They are far from perfect yet, but an impressive feat of engineering.
-
-\section*{Workflow suggestion}\label{workflow-suggestion}
-\addcontentsline{toc}{section}{Workflow suggestion}
-
-You could use RStudio to write and execute your code. In the global options of RStudio (below), you can add your github copilot account. Additionally, you can have your GPT4o(1) window open and copy-paste images of your plots or code in order to achieve your current objective.
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={RStudio Global Options: GitHub Copilot account}]{./images/RStudio_Global_Options.png}}
-\caption{RStudio Global Options: GitHub Copilot account}
-\end{figure}
+I write this script and all R code with \href{https://claude.com/claude-code}{Claude Code} (Claude Ultra)
+and \href{https://openai.com/codex/}{Codex} (ChatGPT Pro).
+I run both in terminal windows: I describe in plain language what I want,
+and they write, run and debug the code themselves.
+RStudio itself is rarely open on my computer.
 
 \section*{Orientation for the course and script}\label{orientation-for-the-course-and-script}
 \addcontentsline{toc}{section}{Orientation for the course and script}
@@ -3619,20 +3603,20 @@ We can do more:
 \end{Shaded}
 
 \begin{verbatim}
-##              mean  median    mode HDI%     HDIlo  HDIup compVal %>compVal
-## mu1       130.490 130.652 127.801   93   32.8709 225.77                  
-## mu2         6.565   6.052   2.218   93  -84.0631  95.03                  
-## muDiff    123.925 124.270 125.725   93   -7.5565 256.62       0      95.6
-## sigma1    139.525 128.535 113.224   93   66.4798 225.77                  
-## sigma2    129.506 119.089 104.306   93   61.9958 209.61                  
-## sigmaDiff  10.019   9.032   5.147   93 -116.6417 136.91       0      56.7
-## nu         34.285  25.856  10.191   93    1.2323  83.75                  
-## log10nu     1.379   1.413   1.473   93    0.6795   2.07                  
-## effSz       0.963   0.952   0.943   93   -0.0904   2.00       0      95.6
+##              mean  median   mode HDI%     HDIlo  HDIup compVal %>compVal
+## mu1       130.836 130.847 126.26   93   31.7216 227.26                  
+## mu2         6.372   6.043   5.50   93  -83.7573  96.59                  
+## muDiff    124.464 124.661 123.03   93   -8.7906 257.28       0      95.6
+## sigma1    140.013 128.749 113.54   93   64.9722 226.33                  
+## sigma2    129.779 119.729 107.29   93   61.9412 209.02                  
+## sigmaDiff  10.234   8.651  13.19   93 -115.0201 138.44       0      56.4
+## nu         34.515  25.738  10.01   93    1.1999  84.20                  
+## log10nu     1.379   1.411   1.50   93    0.6485   2.05                  
+## effSz       0.963   0.955   1.06   93   -0.0833   2.00       0      95.6
 ##           ROPElow ROPEhigh %InROPE
 ## mu1                               
 ## mu2                               
-## muDiff        -20       20    4.47
+## muDiff        -20       20    4.54
 ## sigma1                            
 ## sigma2                            
 ## sigmaDiff                         
@@ -3898,24 +3882,24 @@ Wir führen einen Bayesian \(t\)-test auf Gleichheit der Mittelwerte der beiden 
 \end{verbatim}
 
 \begin{verbatim}
-## 1.015 sec elapsed
+## 1.029 sec elapsed
 \end{verbatim}
 
 \begin{verbatim}
 ##             mean median   mode HDI%  HDIlo  HDIup compVal %>compVal ROPElow
-## mu1        0.719  0.713  0.652   93 -0.555  1.966                          
-## mu2        2.299  2.295  2.279   93  0.853  3.726                          
-## muDiff    -1.580 -1.581 -1.591   93 -3.440  0.381       0      6.39    -1.8
-## sigma1     2.045  1.925  1.750   93  1.080  3.110                          
-## sigma2     2.315  2.177  1.945   93  1.265  3.512                          
-## sigmaDiff -0.270 -0.245 -0.211   93 -1.984  1.419       0     37.36        
-## nu        36.258 27.547 11.549   93  1.372 86.796                          
-## log10nu    1.413  1.440  1.498   93  0.726  2.068                          
-## effSz     -0.744 -0.740 -0.744   93 -1.665  0.120       0      6.39        
+## mu1        0.714  0.711  0.727   93 -0.549  1.957                          
+## mu2        2.303  2.298  2.222   93  0.872  3.743                          
+## muDiff    -1.589 -1.590 -1.609   93 -3.528  0.290       0      6.14    -1.8
+## sigma1     2.036  1.920  1.720   93  1.111  3.094                          
+## sigma2     2.314  2.179  1.991   93  1.250  3.488                          
+## sigmaDiff -0.278 -0.254 -0.219   93 -1.979  1.387       0     36.74        
+## nu        35.718 27.404 11.869   93  1.489 84.549                          
+## log10nu    1.409  1.438  1.506   93  0.744  2.074                          
+## effSz     -0.750 -0.746 -0.754   93 -1.635  0.147       0      6.14        
 ##           ROPEhigh %InROPE
 ## mu1                       
 ## mu2                       
-## muDiff         1.8    58.5
+## muDiff         1.8    58.2
 ## sigma1                    
 ## sigma2                    
 ## sigmaDiff                 

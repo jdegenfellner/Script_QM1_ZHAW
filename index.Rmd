@@ -48,7 +48,7 @@ question arising in applied research (physiotherapy, midwifery, nursing, occupat
 statistics or estimation or at least make it considerably harder to answer the question at hand. 
 *If* one decides to answer questions in a statistical way, we are bound to the rules of the game. 
 
-GPT4o and Github Copilot were used for writing this script.
+Claude Code and Codex were used for writing this script and all R code (see Additional Tools below).
 
 ## Books I can recommend: {-}
 
@@ -102,22 +102,11 @@ My tip: Watch the beginning of a few different ones and see which explanations w
 
 ## Additional Tools {-}
 
-Currently I use a combination of [Github Copilot](https://github.com/features/copilot) (paid), 
-[GPT5](https://chatgpt.com/) (paid), and [RStudio](https://posit.co/download/rstudio-desktop/) for writing code and this script. 
-You can use Github Copilot directly in RStudio to make code suggestions, which is often increasing productivity. 
-I can highly recommend using these tools in combination. GPT5 can process images as well, which is a game changer.
-As far as I know, there is no self-debugging version of GPT5 in combination with RStudio available yet 
-(in the style of AutoGPT or similar approaches). 
-
-Large Language Models (LLM) like GPT5 enable you to write/adapt code using natural language. 
-Among other tasks, they help you create complicated, aesthetic plots. Very often, debugging attempts get stuck. 
-They are far from perfect yet, but an impressive feat of engineering.
-
-## Workflow suggestion {-}
-
-You could use RStudio to write and execute your code. In the global options of RStudio (below), you can add your github copilot account. Additionally, you can have your GPT4o(1) window open and copy-paste images of your plots or code in order to achieve your current objective.
-
-![RStudio Global Options: GitHub Copilot account](./images/RStudio_Global_Options.png)
+I write this script and all R code with [Claude Code](https://claude.com/claude-code) (Claude Ultra)
+and [Codex](https://openai.com/codex/) (ChatGPT Pro).
+I run both in terminal windows: I describe in plain language what I want,
+and they write, run and debug the code themselves.
+RStudio itself is rarely open on my computer.
 
 ```{r include=FALSE}
 # automatically create a bib database for R packages
